@@ -203,7 +203,7 @@ esac
 new_before_block="$before_block"
 if [[ "$requested_state" == "BLOCKED" ]]; then
   new_before_block="$current"
-elif [[ $resume -eq 1 ]]; then
+elif [[ "$current" == "BLOCKED" ]]; then
   new_before_block="null"
 fi
 

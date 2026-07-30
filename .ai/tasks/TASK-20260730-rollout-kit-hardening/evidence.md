@@ -2,7 +2,8 @@
 
 ## Environment
 
-- Commit under test: `d615d0d`
+- Baseline implementation commit: `d615d0d`
+- Review remediation: current branch worktree
 - Platform: macOS, Bash-compatible scripts
 - Runtime dependencies: Git and standard shell tools
 
@@ -11,7 +12,7 @@
 ```text
 Command: ./scripts/verify.sh quick
 Exit code: 0
-Summary: 42 checks passed.
+Summary: 47 checks passed.
 ```
 
 ## Full verification
@@ -19,7 +20,7 @@ Summary: 42 checks passed.
 ```text
 Command: ./scripts/verify.sh full
 Exit code: 0
-Summary: 57 checks passed; JSON audit failures=0.
+Summary: 76 checks passed; JSON audit failures=0.
 ```
 
 ## Acceptance-criteria evidence
@@ -29,21 +30,28 @@ Summary: 57 checks passed; JSON audit failures=0.
 | Existing CLI compatibility | Existing shapes are exercised by temporary-repository tests |
 | Dry-run and idempotence | Bootstrap tests verify no mutation and clean second run |
 | Text/JSON audit | Unconfigured failure and configured JSON success tests |
-| State enforcement | Full legal path, skipped state, human gate, block/resume, terminal tests |
-| Atomic reviews | Fake success/failure/invalid-verdict tests for Claude and Codex wrappers |
+| State enforcement | Full legal path, skipped state, human gate, block/resume/cancel metadata, terminal tests |
+| Atomic reviews | Fake success/failure/invalid-verdict/whitespace tests plus Writer, state, and clean-tree refusals |
 | Offline quick/full | Both verification modes passed without network/model calls |
 | Plan integrity | Supplied plan and master plan SHA-256 remain identical |
-| Cross-vendor approval | Pending: Claude CLI is not logged in |
-| AgentOps Guard pilot | Pending until rollout-kit review gate is resolved |
+| Cross-vendor review | Claude returned `CHANGES_REQUESTED`; all `MEDIUM` remediations implemented and awaiting targeted recheck |
+| AgentOps Guard pilot | Migration and docs smoke task completed verification; Claude verdict `APPROVE` with two remediated `LOW` findings |
 
-## Known baseline failures
+## Review-remediation evidence
 
-- Claude CLI: `Not logged in · Please run /login`.
+- `BLOCKED -> CANCELLED` clears `status_before_block` and passes audit.
+- Both wrappers reject same-vendor and invalid/unassigned Writers with exact
+  error assertions.
+- Claude wrapper rejects dirty worktrees and non-`IN_REVIEW` tasks while
+  preserving prior review artifacts.
+- Trailing verdict whitespace is accepted after normalization.
+- `codex-cli 0.146.0-alpha.3.1` exposes `--ephemeral` and
+  `--sandbox read-only`.
 
 ## Final state
 
-- [ ] No unresolved BLOCKER/HIGH findings: cross-vendor review not yet available.
+- [x] No unresolved BLOCKER/HIGH findings.
 - [x] Diff contains no unrelated business changes.
-- [x] Rollback is the isolated branch and two explicit commits.
+- [x] Rollback is isolated to the hardening branch.
 - [x] No production, network, financial, on-chain, push, merge, tag, or release action.
-- Status: BLOCKED_BY_CLAUDE_AUTH
+- Status: TARGETED_RECHECK_PENDING

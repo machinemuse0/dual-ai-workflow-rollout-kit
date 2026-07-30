@@ -30,10 +30,12 @@ Codex
 
 ## Tests added or changed
 
-- 42-check quick integration suite.
-- 57-check full integration suite.
+- 47-check quick integration suite.
+- 76-check full integration suite.
 - Temporary repositories cover bootstrap, audit, task/state, worktree, and review.
 - Fake `codex`/`claude` executables prove review behavior without model/network use.
+- Review remediation adds `BLOCKED -> CANCELLED`, invalid/same-vendor Writer,
+  dirty-tree, wrong-state, and trailing-verdict-whitespace regressions.
 
 ## Commands executed
 
@@ -46,20 +48,22 @@ shasum -a 256 MASTER_ROLLOUT_PLAN.md <supplied-plan>
 
 ## Baseline and results
 
-- Quick verification: passed, 42 checks.
-- Full verification: passed, 57 checks.
+- Quick verification after review remediation: passed, 47 checks.
+- Full verification after review remediation: passed, 76 checks.
 - JSON audit: 0 failures; the only pre-commit warning was the expected dirty tree.
 - Master plan hash remained `e317d9ebd0f6ca284b91e4cc807a46e9cd015906e6b8e95502dd1c40961093d7`.
 
 ## Deviations from approved plan
 
-- Claude plan challenge was attempted but could not run because the installed CLI
-  is not logged in. The Owner had already explicitly approved implementation.
-- Cross-vendor final review remains a release/operational gate.
+- Claude plan challenge was attempted before authentication; the Owner had
+  already explicitly approved implementation.
+- Claude later completed the required independent final review. All three
+  `MEDIUM` findings and two actionable `LOW` findings were remediated.
 
 ## Known limitations and unknowns
 
-- Actual Claude review is blocked until Claude Code is authenticated.
+- Claude targeted recheck is required for the three remediated `MEDIUM`
+  findings before final approval.
 - No public remote, CI workflow, tag, push, merge, or release was created.
 
 ## Reviewer focus

@@ -240,6 +240,19 @@ test_task_and_state() {
   expect_success "BLOCKED task resumes to prior state" \
     bash -c "cd '$repo' && '$BIN/aiwf-task-state' '$task' --resume --actor human --reason 'fixture resolved'"
   assert_file_contains "resume clears blocking metadata" "$task_dir/task.md" "status_before_block: null"
+
+  expect_success "new-task creates cancellation fixture" \
+    bash -c "cd '$repo' && '$BIN/aiwf-new-task' cancel-smoke docs R1"
+  local cancel_task="TASK-$(date '+%Y%m%d')-cancel-smoke"
+  local cancel_dir="$repo/.ai/tasks/$cancel_task"
+  expect_success "DRAFT task can enter BLOCKED before cancellation" \
+    bash -c "cd '$repo' && '$BIN/aiwf-task-state' '$cancel_task' BLOCKED --actor codex --reason 'cancel fixture blocker'"
+  expect_success "BLOCKED task can be cancelled" \
+    bash -c "cd '$repo' && '$BIN/aiwf-task-state' '$cancel_task' CANCELLED --actor human --reason 'fixture cancelled'"
+  assert_file_contains "cancellation clears blocking metadata" \
+    "$cancel_dir/task.md" "status_before_block: null"
+  expect_success "audit accepts BLOCKED to CANCELLED metadata" "$BIN/aiwf-audit" "$repo"
+
   expect_success "IN_PROGRESS to SELF_CHECKED" \
     bash -c "cd '$repo' && '$BIN/aiwf-task-state' '$task' SELF_CHECKED --actor codex"
   expect_success "SELF_CHECKED to IN_REVIEW" \
@@ -291,6 +304,9 @@ case "${FAKE_REVIEW_MODE:-approve}" in
   invalid)
     printf '# Fake Claude Review\n\nMAYBE\n'
     ;;
+  whitespace)
+    printf '# Fake Claude Review\n\nAPPROVE \t\r\n'
+    ;;
   fail)
     exit 23
     ;;
@@ -338,6 +354,53 @@ EOF
   assert_file_contains "invalid Claude review preserves old artifact" \
     "$invalid_repo/.ai/tasks/$task/reviews/claude.md" "sentinel old review"
 
+  local whitespace_repo
+  whitespace_repo="$(prepare_review_repo review-whitespace codex claude)"
+  expect_success "Claude wrapper accepts trailing verdict whitespace" \
+    env PATH="$fake_bin:$PATH" FAKE_REVIEW_MODE=whitespace \
+    bash -c "cd '$whitespace_repo' && '$BIN/aiwf-review-claude' '$task' review-base"
+  assert_file_contains "whitespace verdict replaces sentinel" \
+    "$whitespace_repo/.ai/tasks/$task/reviews/claude.md" "APPROVE"
+
+  local same_vendor_claude_repo
+  same_vendor_claude_repo="$(prepare_review_repo review-self-claude claude claude)"
+  expect_failure "Claude wrapper rejects a Claude Writer" \
+    env PATH="$fake_bin:$PATH" FAKE_REVIEW_MODE=approve \
+    bash -c "cd '$same_vendor_claude_repo' && '$BIN/aiwf-review-claude' '$task' review-base"
+  assert_file_contains "Claude self-review reports the independence error" \
+    "$TEST_ROOT/last.out" "Claude cannot independently review a Claude Writer"
+  assert_file_contains "rejected Claude self-review preserves old artifact" \
+    "$same_vendor_claude_repo/.ai/tasks/$task/reviews/claude.md" "sentinel old review"
+
+  local unknown_writer_repo
+  unknown_writer_repo="$(prepare_review_repo review-unknown-writer TBD claude)"
+  expect_failure "Claude wrapper rejects an unassigned Writer" \
+    env PATH="$fake_bin:$PATH" FAKE_REVIEW_MODE=approve \
+    bash -c "cd '$unknown_writer_repo' && '$BIN/aiwf-review-claude' '$task' review-base"
+  assert_file_contains "unknown Writer reports the metadata error" \
+    "$TEST_ROOT/last.out" "task writer must be codex or claude"
+
+  local dirty_review_repo
+  dirty_review_repo="$(prepare_review_repo review-dirty codex claude)"
+  printf 'uncommitted review input\n' >> "$dirty_review_repo/change.txt"
+  expect_failure "Claude wrapper rejects an uncommitted Writer diff" \
+    env PATH="$fake_bin:$PATH" FAKE_REVIEW_MODE=approve \
+    bash -c "cd '$dirty_review_repo' && '$BIN/aiwf-review-claude' '$task' review-base"
+  assert_file_contains "dirty review reports the clean-worktree error" \
+    "$TEST_ROOT/last.out" "review requires a clean worktree"
+  assert_file_contains "dirty review preserves old artifact" \
+    "$dirty_review_repo/.ai/tasks/$task/reviews/claude.md" "sentinel old review"
+
+  local wrong_state_repo
+  wrong_state_repo="$(prepare_review_repo review-wrong-state codex claude)"
+  task_file_set "$wrong_state_repo/.ai/tasks/$task/task.md" "codex" "SELF_CHECKED"
+  commit_all "$wrong_state_repo" "leave review state"
+  expect_failure "Claude wrapper rejects a task outside IN_REVIEW" \
+    env PATH="$fake_bin:$PATH" FAKE_REVIEW_MODE=approve \
+    bash -c "cd '$wrong_state_repo' && '$BIN/aiwf-review-claude' '$task' review-base"
+  assert_file_contains "wrong review state reports the state error" \
+    "$TEST_ROOT/last.out" "task must be IN_REVIEW"
+
   local codex_repo
   codex_repo="$(prepare_review_repo codex-success claude codex)"
   expect_success "Codex wrapper accepts other-vendor review" \
@@ -345,6 +408,14 @@ EOF
     bash -c "cd '$codex_repo' && '$BIN/aiwf-review-codex' '$task' review-base"
   assert_file_contains "Codex review replaced sentinel" \
     "$codex_repo/.ai/tasks/$task/reviews/codex.md" "APPROVE"
+
+  local same_vendor_codex_repo
+  same_vendor_codex_repo="$(prepare_review_repo review-self-codex codex codex)"
+  expect_failure "Codex wrapper rejects a Codex Writer" \
+    env PATH="$fake_bin:$PATH" FAKE_REVIEW_MODE=approve \
+    bash -c "cd '$same_vendor_codex_repo' && '$BIN/aiwf-review-codex' '$task' review-base"
+  assert_file_contains "Codex self-review reports the independence error" \
+    "$TEST_ROOT/last.out" "Codex cannot independently review a Codex Writer"
 }
 
 test_manifest() {

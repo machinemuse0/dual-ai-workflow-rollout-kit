@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: main
 created_at: 2026-07-30T21:00:04+0800
-updated_at: 2026-07-30T21:33:19+0800
+updated_at: 2026-07-30T22:05:40+0800
 ---
 
 # Task — rollout kit hardening

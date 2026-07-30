@@ -41,6 +41,13 @@ fi
 
 writer="$(awk '/^writer: / {print $2; exit}' "$task_file")"
 status="$(awk '/^status: / {print $2; exit}' "$task_file")"
+case "$writer" in
+  codex|claude) ;;
+  *)
+    echo "ERROR: task writer must be codex or claude (current: ${writer:-UNKNOWN})" >&2
+    exit 7
+    ;;
+esac
 [[ "$writer" != "claude" ]] || { echo "ERROR: Claude cannot independently review a Claude Writer" >&2; exit 7; }
 [[ "$status" == "IN_REVIEW" ]] || { echo "ERROR: task must be IN_REVIEW (current: ${status:-UNKNOWN})" >&2; exit 7; }
 
@@ -100,7 +107,7 @@ if ! claude -p \
   exit 8
 fi
 
-verdict="$(awk 'NF {line=$0} END {sub(/\r$/, "", line); print line}' "$tmp_output")"
+verdict="$(awk 'NF {line=$0} END {sub(/[[:space:]]+$/, "", line); print line}' "$tmp_output")"
 case "$verdict" in
   APPROVE|REQUEST_CHANGES|BLOCKED_BY_MISSING_EVIDENCE) ;;
   *)
