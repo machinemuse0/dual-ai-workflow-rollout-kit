@@ -46,4 +46,4 @@ Summary: 57 checks passed; JSON audit failures=0.
 - [x] Diff contains no unrelated business changes.
 - [x] Rollback is the isolated branch and two explicit commits.
 - [x] No production, network, financial, on-chain, push, merge, tag, or release action.
-- Status: SELF_CHECKED_PENDING_REVIEW
+- Status: BLOCKED_BY_CLAUDE_AUTH

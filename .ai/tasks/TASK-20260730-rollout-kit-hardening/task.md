@@ -3,15 +3,15 @@ id: TASK-20260730-rollout-kit-hardening
 title: rollout kit hardening
 type: tooling
 risk: R2
-status: IN_REVIEW
-status_before_block: null
+status: BLOCKED
+status_before_block: IN_REVIEW
 owner: human
 planner: codex
 writer: codex
 reviewer: claude
 base_branch: main
 created_at: 2026-07-30T21:00:04+0800
-updated_at: 2026-07-30T21:09:38+0800
+updated_at: 2026-07-30T21:21:14+0800
 ---
 
 # Task — rollout kit hardening

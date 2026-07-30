@@ -5,3 +5,4 @@
 {"at":"2026-07-30T21:08:43+0800","from":"PLAN_APPROVED","to":"IN_PROGRESS","actor":"codex","reason":"implementation started after owner approval"}
 {"at":"2026-07-30T21:09:38+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"quick and full verification passed"}
 {"at":"2026-07-30T21:09:38+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"implementation evidence recorded for independent review"}
+{"at":"2026-07-30T21:21:14+0800","from":"IN_REVIEW","to":"BLOCKED","actor":"codex","reason":"Claude Code authMethod is none; independent review cannot run"}
