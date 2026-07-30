@@ -3,3 +3,5 @@
 {"at":"2026-07-30T21:09:00+0800","from":"PLANNED","to":"PLAN_CHALLENGED","actor":"claude","reason":"challenge attempted but Claude CLI was not authenticated"}
 {"at":"2026-07-30T21:10:00+0800","from":"PLAN_CHALLENGED","to":"PLAN_APPROVED","actor":"human","reason":"owner explicitly requested implementation; cross-vendor review remains a release gate"}
 {"at":"2026-07-30T21:08:43+0800","from":"PLAN_APPROVED","to":"IN_PROGRESS","actor":"codex","reason":"implementation started after owner approval"}
+{"at":"2026-07-30T21:09:38+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"quick and full verification passed"}
+{"at":"2026-07-30T21:09:38+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"implementation evidence recorded for independent review"}
