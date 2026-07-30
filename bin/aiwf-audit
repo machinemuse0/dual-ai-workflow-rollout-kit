@@ -2,14 +2,45 @@
 set -euo pipefail
 
 usage() {
-  echo "Usage: aiwf-audit [REPO_PATH]"
+  echo "Usage: aiwf-audit [--format text|json] [REPO_PATH]"
 }
 
-REPO_PATH="${1:-.}"
-if [[ "$REPO_PATH" == "-h" || "$REPO_PATH" == "--help" ]]; then
-  usage
-  exit 0
-fi
+FORMAT="text"
+REPO_PATH="."
+REPO_PATH_SET=0
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --format)
+      [[ $# -ge 2 ]] || { echo "ERROR: --format requires text or json" >&2; exit 64; }
+      FORMAT="$2"
+      shift 2
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    -*)
+      echo "ERROR: unknown option: $1" >&2
+      usage >&2
+      exit 64
+      ;;
+    *)
+      if [[ $REPO_PATH_SET -eq 1 ]]; then
+        echo "ERROR: only one REPO_PATH may be provided" >&2
+        exit 64
+      fi
+      REPO_PATH="$1"
+      REPO_PATH_SET=1
+      shift
+      ;;
+  esac
+done
+
+case "$FORMAT" in
+  text|json) ;;
+  *) echo "ERROR: unsupported format: $FORMAT" >&2; exit 64 ;;
+esac
 
 if ! git -C "$REPO_PATH" rev-parse --show-toplevel >/dev/null 2>&1; then
   echo "ERROR: not a Git repository: $REPO_PATH" >&2
@@ -21,10 +52,23 @@ cd "$ROOT"
 
 failures=0
 warnings=0
+records=()
 
-pass() { echo "PASS: $*"; }
-fail() { echo "FAIL: $*" >&2; failures=$((failures + 1)); }
-warn() { echo "WARN: $*" >&2; warnings=$((warnings + 1)); }
+record() {
+  local level="$1"
+  shift
+  local message="$*"
+  records+=("$level"$'\t'"$message")
+}
+pass() { record "PASS" "$*"; }
+fail() {
+  failures=$((failures + 1))
+  record "FAIL" "$*"
+}
+warn() {
+  warnings=$((warnings + 1))
+  record "WARN" "$*"
+}
 
 required=(
   AGENTS.md
@@ -43,8 +87,12 @@ required=(
   .ai/templates/evidence.md
 )
 
-for f in "${required[@]}"; do
-  if [[ -f "$f" ]]; then pass "$f exists"; else fail "$f missing"; fi
+for file in "${required[@]}"; do
+  if [[ -f "$file" ]]; then
+    pass "$file exists"
+  else
+    fail "$file missing"
+  fi
 done
 
 if [[ -f CLAUDE.md ]]; then
@@ -52,7 +100,7 @@ if [[ -f CLAUDE.md ]]; then
   if [[ "$first_nonblank" == "@AGENTS.md" ]]; then
     pass "CLAUDE.md imports @AGENTS.md"
   else
-    fail "CLAUDE.md must begin with @AGENTS.md (first nonblank line: $first_nonblank)"
+    fail "CLAUDE.md must begin with @AGENTS.md"
   fi
 fi
 
@@ -67,29 +115,72 @@ fi
 
 if [[ -x scripts/verify.sh ]]; then
   pass "scripts/verify.sh is executable"
-else
-  fail "scripts/verify.sh is not executable"
-fi
-
-if [[ -x scripts/verify.sh ]]; then
-  verify_list="$(./scripts/verify.sh --list 2>&1 || true)"
-  if printf '%s' "$verify_list" | grep -Fq '[UNCONFIGURED]'; then
+  set +e
+  verify_list="$(./scripts/verify.sh --list 2>&1)"
+  verify_list_rc=$?
+  set -e
+  if [[ $verify_list_rc -ne 0 ]]; then
+    fail "scripts/verify.sh --list failed with exit $verify_list_rc"
+  elif printf '%s' "$verify_list" | grep -Fq '[UNCONFIGURED]'; then
     fail "quick verification is unconfigured"
   else
     pass "quick verification is configured"
   fi
+else
+  fail "scripts/verify.sh is not executable"
 fi
 
 critical_files=(
+  AGENTS.md
+  CLAUDE.md
   docs/ai/PROJECT_CONTEXT.md
   docs/ai/REVIEW_POLICY.md
   .ai/workflow.yaml
 )
-for f in "${critical_files[@]}"; do
-  if [[ -f "$f" ]] && grep -Eq '{{[A-Z_]+}}|(^|[^A-Z])TODO([^A-Z]|$)' "$f"; then
-    fail "$f still contains template placeholders/TODO"
+for file in "${critical_files[@]}"; do
+  if [[ -f "$file" ]] && grep -Eq '{{[A-Z_]+}}|(^|[^A-Z])TODO([^A-Z]|$)' "$file"; then
+    fail "$file still contains template placeholders/TODO"
   fi
 done
+
+project_status=""
+if [[ -f .ai/workflow.yaml ]]; then
+  project_status="$(awk '
+    /^project:/ { in_project = 1; next }
+    in_project && /^[^[:space:]]/ { exit }
+    in_project && /^[[:space:]]+status:/ {
+      value = $0
+      sub(/^[^:]+:[[:space:]]*/, "", value)
+      sub(/[[:space:]]+#.*$/, "", value)
+      gsub(/"/, "", value)
+      print value
+      exit
+    }
+  ' .ai/workflow.yaml)"
+  case "$project_status" in
+    installed|operational|paused|archived) pass "workflow project status is $project_status" ;;
+    *) fail "workflow project status is invalid: ${project_status:-MISSING}" ;;
+  esac
+
+  default_risk="$(awk -F: '/^[[:space:]]+default_risk:/ {value=$2; gsub(/[ "#]/, "", value); print value; exit}' .ai/workflow.yaml)"
+  case "$default_risk" in
+    R0|R1|R2|R3) pass "workflow default risk is $default_risk" ;;
+    *) fail "workflow default risk is invalid: ${default_risk:-MISSING}" ;;
+  esac
+
+  default_writer="$(awk -F: '/^[[:space:]]+default_writer:/ {value=$2; gsub(/[ "#]/, "", value); print value; exit}' .ai/workflow.yaml)"
+  case "$default_writer" in
+    codex|claude|adaptive) pass "workflow default writer is $default_writer" ;;
+    *) fail "workflow default writer is invalid: ${default_writer:-MISSING}" ;;
+  esac
+
+  reviewer_policy="$(awk -F: '/^[[:space:]]+reviewer_policy:/ {value=$2; gsub(/[ "#]/, "", value); print value; exit}' .ai/workflow.yaml)"
+  if [[ "$reviewer_policy" == "other-vendor" ]]; then
+    pass "workflow reviewer policy is other-vendor"
+  else
+    fail "workflow reviewer policy must be other-vendor"
+  fi
+fi
 
 if [[ -f .gitignore ]]; then
   for pattern in 'CLAUDE.local.md' '.ai/runtime/' '.ai/logs/' '.ai/tmp/'; do
@@ -103,16 +194,144 @@ else
   fail ".gitignore missing"
 fi
 
-if [[ -d .ai/migration-proposals ]] && find .ai/migration-proposals -type f -print -quit | grep -q .; then
-  warn "unresolved migration proposals exist under .ai/migration-proposals"
+proposal_count=0
+if [[ -d .ai/migration-proposals ]]; then
+  proposal_count="$(find .ai/migration-proposals -type f 2>/dev/null | wc -l | tr -d ' ')"
+fi
+if [[ "$proposal_count" -gt 0 ]]; then
+  if [[ "$project_status" == "operational" ]]; then
+    fail "operational project has unresolved migration proposals"
+  else
+    warn "unresolved migration proposals exist under .ai/migration-proposals"
+  fi
+else
+  pass "no unresolved migration proposals"
+fi
+
+valid_status() {
+  case "$1" in
+    DRAFT|TRIAGED|PLANNED|PLAN_CHALLENGED|PLAN_APPROVED|IN_PROGRESS|SELF_CHECKED|IN_REVIEW|CHANGES_REQUESTED|APPROVED|VERIFIED|READY_TO_MERGE|DONE|BLOCKED|CANCELLED|NEEDS_REDESIGN)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+task_count=0
+done_count=0
+if [[ -d .ai/tasks ]]; then
+  while IFS= read -r task_file; do
+    [[ -n "$task_file" ]] || continue
+    task_count=$((task_count + 1))
+    task_dir="$(dirname "$task_file")"
+    task_name="$(basename "$task_dir")"
+    status="$(awk '/^status: / {print $2; exit}' "$task_file")"
+    risk="$(awk '/^risk: / {print $2; exit}' "$task_file")"
+    before_block="$(awk '/^status_before_block: / {print $2; exit}' "$task_file")"
+
+    if valid_status "$status"; then
+      pass "$task_name status is $status"
+      [[ "$status" == "DONE" ]] && done_count=$((done_count + 1))
+    else
+      fail "$task_name has invalid or missing status"
+    fi
+    case "$risk" in
+      R0|R1|R2|R3) pass "$task_name risk is $risk" ;;
+      *) fail "$task_name has invalid or missing risk" ;;
+    esac
+    if [[ -z "$before_block" ]]; then
+      fail "$task_name is missing status_before_block"
+    elif [[ "$status" == "BLOCKED" && "$before_block" == "null" ]]; then
+      fail "$task_name is BLOCKED without a previous state"
+    elif [[ "$status" != "BLOCKED" && "$before_block" != "null" ]]; then
+      fail "$task_name retains status_before_block outside BLOCKED"
+    else
+      pass "$task_name blocking metadata is consistent"
+    fi
+    if [[ -f "$task_dir/transitions.jsonl" ]]; then
+      pass "$task_name transitions.jsonl exists"
+    else
+      fail "$task_name transitions.jsonl missing"
+    fi
+  done < <(find .ai/tasks -mindepth 2 -maxdepth 2 -name task.md -type f | sort)
+fi
+
+if [[ "$project_status" == "operational" ]]; then
+  if [[ $done_count -gt 0 ]]; then
+    pass "operational project has at least one DONE task"
+  else
+    fail "operational project requires at least one DONE task"
+  fi
+fi
+
+for root in .ai docs/ai; do
+  [[ -d "$root" ]] || continue
+  while IFS= read -r sensitive; do
+    [[ -n "$sensitive" ]] || continue
+    fail "sensitive-looking file is stored in workflow artifacts: $sensitive"
+  done < <(find "$root" -type f \( \
+    -name '.env' -o -name '.env.*' -o -name 'auth.json' -o \
+    -name '*.pem' -o -name '*.key' -o -iname '*seed*phrase*' \
+  \) 2>/dev/null)
+done
+
+path_scan_targets=()
+for candidate in AGENTS.md CLAUDE.md docs/ai .ai/workflow.yaml .ai/templates; do
+  [[ -e "$candidate" ]] && path_scan_targets+=("$candidate")
+done
+if [[ ${#path_scan_targets[@]} -gt 0 ]] && grep -REq '/Users/[^/]+/|/home/[^/]+/' "${path_scan_targets[@]}"; then
+  warn "reusable workflow artifacts contain personal absolute paths"
+else
+  pass "reusable workflow artifacts contain no personal absolute paths"
 fi
 
 if [[ -n "$(git status --porcelain)" ]]; then
-  warn "working tree has uncommitted changes (expected during migration, but review before completion)"
+  warn "working tree has uncommitted changes"
+else
+  pass "working tree is clean"
 fi
 
-echo
-echo "Audit summary: failures=$failures warnings=$warnings"
+json_escape() {
+  local value="$1"
+  value="${value//\\/\\\\}"
+  value="${value//\"/\\\"}"
+  value="${value//$'\n'/\\n}"
+  value="${value//$'\r'/\\r}"
+  value="${value//$'\t'/\\t}"
+  printf '%s' "$value"
+}
+
+if [[ "$FORMAT" == "json" ]]; then
+  printf '{"failures":%d,"warnings":%d,"taskCount":%d,"doneTaskCount":%d,"checks":[' \
+    "$failures" "$warnings" "$task_count" "$done_count"
+  first=1
+  for item in "${records[@]}"; do
+    level="${item%%$'\t'*}"
+    message="${item#*$'\t'}"
+    if [[ $first -eq 0 ]]; then
+      printf ','
+    fi
+    first=0
+    printf '{"level":"%s","message":"%s"}' \
+      "$(json_escape "$level")" "$(json_escape "$message")"
+  done
+  printf ']}\n'
+else
+  for item in "${records[@]}"; do
+    level="${item%%$'\t'*}"
+    message="${item#*$'\t'}"
+    if [[ "$level" == "FAIL" || "$level" == "WARN" ]]; then
+      printf '%s: %s\n' "$level" "$message" >&2
+    else
+      printf '%s: %s\n' "$level" "$message"
+    fi
+  done
+  printf '\nAudit summary: failures=%d warnings=%d tasks=%d done=%d\n' \
+    "$failures" "$warnings" "$task_count" "$done_count"
+fi
+
 if [[ $failures -gt 0 ]]; then
   exit 1
 fi

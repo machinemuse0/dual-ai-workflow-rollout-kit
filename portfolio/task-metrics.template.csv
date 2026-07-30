@@ -1,0 +1,1 @@
+task_id,type,risk,planner,writer,reviewer,first_pass_verify,blocker_findings,high_findings,medium_findings,low_findings,rework_loops,human_attention_minutes,context_resets,escaped_defects,started_at,completed_at

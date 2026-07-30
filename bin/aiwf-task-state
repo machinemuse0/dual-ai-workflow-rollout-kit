@@ -1,0 +1,253 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  aiwf-task-state <TASK_ID>
+  aiwf-task-state <TASK_ID> <NEW_STATE> --actor <human|codex|claude|ci> [--reason TEXT]
+  aiwf-task-state <TASK_ID> --resume --actor <human|codex|claude|ci> [--reason TEXT]
+
+Print the current state, perform one legal transition, or resume a BLOCKED task
+to its recorded previous state.
+USAGE
+}
+
+if [[ $# -lt 1 ]]; then
+  usage >&2
+  exit 64
+fi
+
+task_id="$1"
+shift
+
+if ! printf '%s' "$task_id" | grep -Eq '^TASK-[0-9]{8}-[a-z0-9][a-z0-9-]*$'; then
+  echo "ERROR: invalid TASK_ID: $task_id" >&2
+  exit 2
+fi
+
+requested_state=""
+resume=0
+actor=""
+reason=""
+
+if [[ $# -gt 0 && "$1" != --* ]]; then
+  requested_state="$1"
+  shift
+fi
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --actor)
+      [[ $# -ge 2 ]] || { echo "ERROR: --actor requires a value" >&2; exit 64; }
+      actor="$2"
+      shift 2
+      ;;
+    --reason)
+      [[ $# -ge 2 ]] || { echo "ERROR: --reason requires a value" >&2; exit 64; }
+      reason="$2"
+      shift 2
+      ;;
+    --resume)
+      resume=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    *)
+      echo "ERROR: unknown argument: $1" >&2
+      usage >&2
+      exit 64
+      ;;
+  esac
+done
+
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "ERROR: run inside a Git repository" >&2
+  exit 3
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+task_dir=".ai/tasks/$task_id"
+task_file="$task_dir/task.md"
+transition_file="$task_dir/transitions.jsonl"
+
+[[ -f "$task_file" ]] || { echo "ERROR: task not found: $task_file" >&2; exit 4; }
+
+frontmatter_value() {
+  local key="$1"
+  awk -v key="$key" '
+    NR == 1 && $0 == "---" { in_frontmatter = 1; next }
+    in_frontmatter && $0 == "---" { exit }
+    in_frontmatter && index($0, key ":") == 1 {
+      value = substr($0, length(key) + 2)
+      sub(/^[[:space:]]+/, "", value)
+      sub(/[[:space:]]+$/, "", value)
+      print value
+      exit
+    }
+  ' "$task_file"
+}
+
+current="$(frontmatter_value status)"
+risk="$(frontmatter_value risk)"
+before_block="$(frontmatter_value status_before_block)"
+
+[[ -n "$current" ]] || { echo "ERROR: task status missing" >&2; exit 5; }
+[[ -n "$risk" ]] || { echo "ERROR: task risk missing" >&2; exit 5; }
+[[ -n "$before_block" ]] || { echo "ERROR: status_before_block missing; migrate task template first" >&2; exit 5; }
+
+if [[ -z "$requested_state" && $resume -eq 0 ]]; then
+  if [[ -n "$actor" || -n "$reason" ]]; then
+    echo "ERROR: --actor/--reason require a transition or --resume" >&2
+    exit 64
+  fi
+  printf '%s\n' "$current"
+  exit 0
+fi
+
+if [[ $resume -eq 1 && -n "$requested_state" ]]; then
+  echo "ERROR: provide either NEW_STATE or --resume, not both" >&2
+  exit 64
+fi
+
+case "$actor" in
+  human|codex|claude|ci) ;;
+  *)
+    echo "ERROR: transition requires --actor human|codex|claude|ci" >&2
+    exit 2
+    ;;
+esac
+
+valid_state() {
+  case "$1" in
+    DRAFT|TRIAGED|PLANNED|PLAN_CHALLENGED|PLAN_APPROVED|IN_PROGRESS|SELF_CHECKED|IN_REVIEW|CHANGES_REQUESTED|APPROVED|VERIFIED|READY_TO_MERGE|DONE|BLOCKED|CANCELLED|NEEDS_REDESIGN)
+      return 0
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+valid_state "$current" || { echo "ERROR: unknown current state: $current" >&2; exit 5; }
+
+if [[ $resume -eq 1 ]]; then
+  [[ "$current" == "BLOCKED" ]] || { echo "ERROR: only a BLOCKED task can resume" >&2; exit 6; }
+  [[ "$before_block" != "null" && -n "$before_block" ]] || {
+    echo "ERROR: BLOCKED task has no recorded previous state" >&2
+    exit 6
+  }
+  valid_state "$before_block" || { echo "ERROR: invalid recorded previous state: $before_block" >&2; exit 6; }
+  requested_state="$before_block"
+fi
+
+valid_state "$requested_state" || { echo "ERROR: invalid target state: $requested_state" >&2; exit 2; }
+[[ "$requested_state" != "$current" ]] || { echo "ERROR: task is already $current" >&2; exit 6; }
+
+is_legal_transition() {
+  local from="$1"
+  local to="$2"
+
+  if [[ "$to" == "BLOCKED" ]]; then
+    [[ "$from" != "DONE" && "$from" != "CANCELLED" && "$from" != "BLOCKED" ]]
+    return
+  fi
+  if [[ "$to" == "CANCELLED" ]]; then
+    [[ "$from" != "DONE" && "$from" != "CANCELLED" ]]
+    return
+  fi
+
+  case "$from:$to" in
+    DRAFT:TRIAGED|TRIAGED:PLANNED|PLANNED:PLAN_CHALLENGED|PLAN_CHALLENGED:PLANNED|PLAN_CHALLENGED:PLAN_APPROVED|PLAN_APPROVED:IN_PROGRESS|IN_PROGRESS:SELF_CHECKED|SELF_CHECKED:IN_PROGRESS|SELF_CHECKED:IN_REVIEW|IN_REVIEW:CHANGES_REQUESTED|IN_REVIEW:APPROVED|CHANGES_REQUESTED:IN_PROGRESS|APPROVED:VERIFIED|VERIFIED:READY_TO_MERGE|READY_TO_MERGE:DONE|IN_PROGRESS:NEEDS_REDESIGN|IN_REVIEW:NEEDS_REDESIGN|CHANGES_REQUESTED:NEEDS_REDESIGN|NEEDS_REDESIGN:PLANNED)
+      return 0
+      ;;
+    BLOCKED:*)
+      [[ $resume -eq 1 && "$to" == "$before_block" ]]
+      return
+      ;;
+    *)
+      return 1
+      ;;
+  esac
+}
+
+if ! is_legal_transition "$current" "$requested_state"; then
+  echo "ERROR: illegal transition: $current -> $requested_state" >&2
+  exit 6
+fi
+
+if [[ "$requested_state" == "PLAN_APPROVED" || "$requested_state" == "READY_TO_MERGE" ]]; then
+  [[ "$actor" == "human" ]] || {
+    echo "ERROR: $requested_state requires --actor human" >&2
+    exit 7
+  }
+fi
+if [[ "$risk" == "R3" && "$requested_state" == "DONE" && "$actor" != "human" ]]; then
+  echo "ERROR: R3 completion requires --actor human" >&2
+  exit 7
+fi
+
+case "$requested_state" in
+  BLOCKED|CANCELLED|NEEDS_REDESIGN)
+    [[ -n "$reason" ]] || {
+      echo "ERROR: $requested_state requires --reason" >&2
+      exit 7
+    }
+    ;;
+esac
+
+new_before_block="$before_block"
+if [[ "$requested_state" == "BLOCKED" ]]; then
+  new_before_block="$current"
+elif [[ $resume -eq 1 ]]; then
+  new_before_block="null"
+fi
+
+updated_at="$(date '+%Y-%m-%dT%H:%M:%S%z')"
+tmp_file="$(mktemp "$task_dir/.task.md.XXXXXX")"
+cleanup() {
+  rm -f "$tmp_file"
+}
+trap cleanup EXIT
+
+awk \
+  -v new_status="$requested_state" \
+  -v new_before="$new_before_block" \
+  -v updated="$updated_at" '
+    NR == 1 && $0 == "---" { in_frontmatter = 1; print; next }
+    in_frontmatter && $0 == "---" { in_frontmatter = 0; print; next }
+    in_frontmatter && /^status: / { print "status: " new_status; next }
+    in_frontmatter && /^status_before_block: / { print "status_before_block: " new_before; next }
+    in_frontmatter && /^updated_at: / { print "updated_at: " updated; next }
+    { print }
+  ' "$task_file" > "$tmp_file"
+
+mv "$tmp_file" "$task_file"
+trap - EXIT
+
+json_escape() {
+  local value="$1"
+  value="${value//\\/\\\\}"
+  value="${value//\"/\\\"}"
+  value="${value//$'\n'/\\n}"
+  value="${value//$'\r'/\\r}"
+  value="${value//$'\t'/\\t}"
+  printf '%s' "$value"
+}
+
+if [[ -z "$reason" ]]; then
+  reason="state transition"
+fi
+
+printf '{"at":"%s","from":"%s","to":"%s","actor":"%s","reason":"%s"}\n' \
+  "$(json_escape "$updated_at")" \
+  "$(json_escape "$current")" \
+  "$(json_escape "$requested_state")" \
+  "$(json_escape "$actor")" \
+  "$(json_escape "$reason")" >> "$transition_file"
+
+printf '%s -> %s\n' "$current" "$requested_state"

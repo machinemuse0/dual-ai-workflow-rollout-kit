@@ -13,17 +13,58 @@ fi
 task_id="$1"
 base="${2:-main}"
 
+if ! printf '%s' "$task_id" | grep -Eq '^TASK-[0-9]{8}-[a-z0-9][a-z0-9-]*$'; then
+  echo "ERROR: invalid TASK_ID: $task_id" >&2
+  exit 2
+fi
+[[ "$base" != -* && -n "$base" ]] || { echo "ERROR: invalid base ref: $base" >&2; exit 2; }
+
 command -v codex >/dev/null 2>&1 || { echo "ERROR: codex CLI not found" >&2; exit 2; }
 git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "ERROR: run inside a Git repository" >&2; exit 3; }
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
 
 task_dir=".ai/tasks/$task_id"
-[[ -d "$task_dir" ]] || { echo "ERROR: task not found: $task_dir" >&2; exit 4; }
+task_file="$task_dir/task.md"
+[[ -f "$task_file" ]] || { echo "ERROR: task not found: $task_dir" >&2; exit 4; }
 git rev-parse --verify "$base^{commit}" >/dev/null 2>&1 || { echo "ERROR: base ref not found: $base" >&2; exit 5; }
 
-mkdir -p "$task_dir/reviews"
-out="$task_dir/reviews/codex.md"
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "ERROR: review requires a clean worktree with all Writer changes committed" >&2
+  git status --short >&2
+  exit 6
+fi
+if git diff --quiet "$base" HEAD; then
+  echo "ERROR: no committed diff found between $base and HEAD" >&2
+  exit 6
+fi
+
+writer="$(awk '/^writer: / {print $2; exit}' "$task_file")"
+status="$(awk '/^status: / {print $2; exit}' "$task_file")"
+[[ "$writer" != "codex" ]] || { echo "ERROR: Codex cannot independently review a Codex Writer" >&2; exit 7; }
+[[ "$status" == "IN_REVIEW" ]] || { echo "ERROR: task must be IN_REVIEW (current: ${status:-UNKNOWN})" >&2; exit 7; }
+
+mkdir -p .ai/runtime
+runtime_dir="$(mktemp -d ".ai/runtime/review-${task_id}.XXXXXX")"
+review_input="$runtime_dir/input.md"
+tmp_output="$runtime_dir/output.md"
+cleanup() {
+  rm -rf "$runtime_dir"
+}
+trap cleanup EXIT
+
+{
+  printf '# Independent review input\n\n'
+  printf -- '- Task: %s\n' "$task_id"
+  printf -- '- Base: %s\n' "$(git rev-parse "$base")"
+  printf -- '- Head: %s\n\n' "$(git rev-parse HEAD)"
+  printf '## Commit list\n\n'
+  git log --oneline "$base"..HEAD
+  printf '\n## Diff stat\n\n'
+  git diff --stat "$base" HEAD
+  printf '\n## Base-to-head patch\n\n'
+  git diff --no-ext-diff --find-renames "$base" HEAD
+} > "$review_input"
 
 prompt=$(cat <<EOF2
 Act as the independent cross-vendor reviewer for task $task_id.
@@ -33,20 +74,39 @@ Read:
 - $task_dir/task.md
 - $task_dir/plan.md
 - $task_dir/implementation.md
-- the diff from $base to HEAD
-- tests and verification evidence relevant to the change
+- $task_dir/evidence.md
+- $review_input, which contains the committed $base-to-HEAD patch
+- tests and architecture files needed to judge the patch
 
 Rules:
 - This is read-only review. Do not modify files.
-- Use a fresh perspective; do not defend the Writer.
-- Review only bugs, regressions, missing edge cases, security, concurrency, data integrity, performance, observability, rollback and missing tests.
+- Review only bugs, regressions, missing edge cases, security, concurrency,
+  data integrity, performance, observability, rollback, and missing tests.
 - Ignore formatting/style already handled by tools.
-- Every finding must include Severity, Location, Problem, Evidence or counterexample, Expected behavior, and Minimal fix direction.
+- Every finding must include Severity, Location, Problem, Evidence or
+  counterexample, Expected behavior, and Minimal fix direction.
 - Audit every acceptance criterion.
-- End with exactly one verdict: APPROVE, REQUEST_CHANGES, or BLOCKED_BY_MISSING_EVIDENCE.
+- End with exactly one unformatted line: APPROVE, REQUEST_CHANGES, or
+  BLOCKED_BY_MISSING_EVIDENCE.
 - Output Markdown only.
 EOF2
 )
 
-codex exec --ephemeral --sandbox read-only "$prompt" > "$out"
-echo "Codex review written to: $out"
+if ! codex exec --ephemeral --sandbox read-only "$prompt" > "$tmp_output"; then
+  echo "ERROR: Codex review command failed; existing review was preserved" >&2
+  exit 8
+fi
+
+verdict="$(awk 'NF {line=$0} END {sub(/\r$/, "", line); print line}' "$tmp_output")"
+case "$verdict" in
+  APPROVE|REQUEST_CHANGES|BLOCKED_BY_MISSING_EVIDENCE) ;;
+  *)
+    echo "ERROR: invalid or missing final review verdict: ${verdict:-EMPTY}" >&2
+    echo "Existing review was preserved." >&2
+    exit 9
+    ;;
+esac
+
+out="$task_dir/reviews/codex.md"
+mv "$tmp_output" "$out"
+echo "Codex review written atomically to: $out"

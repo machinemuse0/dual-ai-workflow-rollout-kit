@@ -1,0 +1,44 @@
+version: 1
+project:
+  name: "dual-ai-workflow-rollout-kit"
+  status: "installed" # installed | operational | paused | archived
+  default_risk: "R2"
+  project_types: ["tooling", "workflow", "shell"]
+
+routing:
+  default_planner: "claude"
+  default_writer: "codex"
+  reviewer_policy: "other-vendor"
+  ui_writer: "adaptive"
+  max_full_review_cycles:
+    standard: 1
+    high_risk: 2
+  max_planning_rounds: 3
+  rescue_after_failed_attempts: 2
+
+verification:
+  entrypoint: "./scripts/verify.sh"
+  quick: "./scripts/verify.sh quick"
+  full: "./scripts/verify.sh full"
+  baseline_document: ".ai/migration/baseline.md"
+
+safety:
+  network_default: "deny"
+  dependency_install_requires_human: true
+  production_actions_require_human: true
+  financial_actions_require_human: true
+  onchain_writes_require_human: true
+  secret_access: "deny"
+  automatic_push: false
+  automatic_merge: false
+  automatic_deploy: false
+
+protected_paths:
+  - "MASTER_ROLLOUT_PLAN.md"
+forbidden_commands:
+  - "git push"
+  - "git merge"
+  - "git tag"
+  - "deploy"
+external_services: []
+known_baseline_failures: []

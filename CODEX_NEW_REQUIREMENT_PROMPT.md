@@ -19,6 +19,8 @@ REQUEST:
 然后：
 - 若任务不是 R0 且尚无任务目录，使用 aiwf-new-task 创建任务。
 - 更新 task.md，但不得擅自批准方案。
+- 使用 aiwf-task-state 执行合法状态转换；PLAN_APPROVED 和
+  READY_TO_MERGE 必须由 human actor 记录。
 - 若需要 Claude 规划，输出一条完整的 Claude plan-mode 指令，并停止写业务代码。
 - 若任务可直接由 Codex 执行，必须先确认 Writer worktree、baseline 和验证命令，然后实施。
 - 完成实现后写 implementation.md、运行 quick verify、检查 diff，并停止等待另一模型独立 review。
@@ -27,4 +29,3 @@ REQUEST:
 
 任何情况下，只要验收标准、关键不变量或副作用不清楚，就把状态设为 BLOCKED 或要求 Planner 补规格，不能靠猜测继续实现。
 ```
-

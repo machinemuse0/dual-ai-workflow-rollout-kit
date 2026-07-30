@@ -7,6 +7,10 @@ Usage: aiwf-new-task <slug> <type> <R0|R1|R2|R3>
 
 Example:
   aiwf-new-task retry-accounting-fix bug R2
+
+Types:
+  feature bug refactor research migration security performance docs tooling
+  release test
 USAGE
 }
 
@@ -23,6 +27,14 @@ if ! printf '%s' "$slug" | grep -Eq '^[a-z0-9][a-z0-9-]*$'; then
   echo "ERROR: slug must match ^[a-z0-9][a-z0-9-]*$" >&2
   exit 2
 fi
+
+case "$type" in
+  feature|bug|refactor|research|migration|security|performance|docs|tooling|release|test) ;;
+  *)
+    echo "ERROR: unsupported task type: $type" >&2
+    exit 2
+    ;;
+esac
 
 case "$risk" in R0|R1|R2|R3) ;; *) echo "ERROR: risk must be R0, R1, R2, or R3" >&2; exit 2 ;; esac
 
@@ -70,6 +82,8 @@ render .ai/templates/implementation.md "$dir/implementation.md"
 render .ai/templates/resolution.md "$dir/resolution.md"
 render .ai/templates/evidence.md "$dir/evidence.md"
 render .ai/templates/review.md "$dir/reviews/README.template.md"
+printf '{"at":"%s","from":null,"to":"DRAFT","actor":"system","reason":"task created"}\n' \
+  "$created_at" > "$dir/transitions.jsonl"
 
 cat <<EOF2
 Created: $dir

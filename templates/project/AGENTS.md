@@ -65,5 +65,6 @@ Each task lives in `.ai/tasks/TASK-YYYYMMDD-slug/` and contains:
 - `reviews/`
 - `resolution.md`
 - `evidence.md`
+- `transitions.jsonl`
 
 Do not use chat history as the only source of truth.

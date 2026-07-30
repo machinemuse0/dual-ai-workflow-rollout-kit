@@ -4,12 +4,14 @@ title: {{TASK_TITLE}}
 type: {{TASK_TYPE}}
 risk: {{TASK_RISK}}
 status: DRAFT
+status_before_block: null
 owner: human
 planner: TBD
 writer: TBD
 reviewer: other-vendor
 base_branch: TBD
 created_at: {{CREATED_AT}}
+updated_at: {{CREATED_AT}}
 ---
 
 # Task — {{TASK_TITLE}}

@@ -3,26 +3,59 @@ set -euo pipefail
 
 usage() {
   cat <<'USAGE'
-Usage: aiwf-bootstrap [--allow-dirty] [REPO_PATH]
+Usage: aiwf-bootstrap [--dry-run] [--allow-dirty] [REPO_PATH]
 
 Install the dual-agent workflow scaffold without overwriting existing files.
-Existing conflicting files are copied as proposals under .ai/migration-proposals/.
+Existing conflicting files are rendered as proposals under
+.ai/migration-proposals/. Re-running the command is idempotent.
 USAGE
 }
 
 ALLOW_DIRTY=0
+DRY_RUN=0
 REPO_PATH="."
+REPO_PATH_SET=0
+
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --allow-dirty) ALLOW_DIRTY=1; shift ;;
-    -h|--help) usage; exit 0 ;;
-    *) REPO_PATH="$1"; shift ;;
+    --allow-dirty)
+      ALLOW_DIRTY=1
+      shift
+      ;;
+    --dry-run)
+      DRY_RUN=1
+      shift
+      ;;
+    -h|--help)
+      usage
+      exit 0
+      ;;
+    -*)
+      echo "ERROR: unknown option: $1" >&2
+      usage >&2
+      exit 64
+      ;;
+    *)
+      if [[ $REPO_PATH_SET -eq 1 ]]; then
+        echo "ERROR: only one REPO_PATH may be provided" >&2
+        usage >&2
+        exit 64
+      fi
+      REPO_PATH="$1"
+      REPO_PATH_SET=1
+      shift
+      ;;
   esac
 done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 KIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TEMPLATE_ROOT="$KIT_ROOT/templates/project"
+
+if [[ ! -d "$TEMPLATE_ROOT" ]]; then
+  echo "ERROR: template root missing: $TEMPLATE_ROOT" >&2
+  exit 4
+fi
 
 if ! git -C "$REPO_PATH" rev-parse --show-toplevel >/dev/null 2>&1; then
   echo "ERROR: not a Git repository: $REPO_PATH" >&2
@@ -39,37 +72,75 @@ if [[ $ALLOW_DIRTY -eq 0 ]] && [[ -n "$(git status --porcelain)" ]]; then
 fi
 
 PROJECT_NAME="$(basename "$REPO_ROOT")"
-TIMESTAMP="$(date '+%Y-%m-%dT%H:%M:%S%z')"
+if [[ "$PROJECT_NAME" == *$'\n'* || "$PROJECT_NAME" == *$'\r'* ]]; then
+  echo "ERROR: repository basename must not contain newlines" >&2
+  exit 4
+fi
+
+TEMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/aiwf-bootstrap.XXXXXX")"
+cleanup() {
+  rm -rf "$TEMP_ROOT"
+}
+trap cleanup EXIT
+
 PROPOSAL_ROOT=".ai/migration-proposals"
-mkdir -p "$PROPOSAL_ROOT" .ai/migration .ai/tasks .ai/runtime .ai/logs .ai/tmp
 
 render_file() {
   local src="$1"
   local dst="$2"
-  local parent
-  parent="$(dirname "$dst")"
-  mkdir -p "$parent"
-  sed "s/{{PROJECT_NAME}}/${PROJECT_NAME//\//\\\/}/g" "$src" > "$dst"
+  local escaped_project
+  escaped_project="$(printf '%s' "$PROJECT_NAME" | sed 's/[\\&|]/\\&/g')"
+  sed "s|{{PROJECT_NAME}}|$escaped_project|g" "$src" > "$dst"
 }
 
 install_or_propose() {
   local rel="$1"
   local src="$TEMPLATE_ROOT/$rel"
   local dst="$REPO_ROOT/$rel"
+  local rendered="$TEMP_ROOT/rendered"
 
-  if [[ ! -e "$src" ]]; then
+  if [[ ! -f "$src" ]]; then
     echo "ERROR: missing template: $src" >&2
     exit 4
   fi
 
+  render_file "$src" "$rendered"
+
   if [[ -e "$dst" || -L "$dst" ]]; then
-    local proposal="$PROPOSAL_ROOT/$rel.template"
-    render_file "$src" "$proposal"
-    echo "PROPOSED (existing file preserved): $proposal"
-  else
-    render_file "$src" "$dst"
-    echo "INSTALLED: $rel"
+    if [[ -f "$dst" ]] && cmp -s "$rendered" "$dst"; then
+      echo "UNCHANGED: $rel"
+      return
+    fi
+
+    local proposal="$REPO_ROOT/$PROPOSAL_ROOT/$rel.template"
+    if [[ -e "$proposal" ]]; then
+      if [[ -f "$proposal" ]] && cmp -s "$rendered" "$proposal"; then
+        echo "UNCHANGED PROPOSAL: $PROPOSAL_ROOT/$rel.template"
+      else
+        echo "PROPOSAL EXISTS (not overwritten): $PROPOSAL_ROOT/$rel.template"
+      fi
+      return
+    fi
+
+    if [[ $DRY_RUN -eq 1 ]]; then
+      echo "WOULD_PROPOSE: $PROPOSAL_ROOT/$rel.template"
+      return
+    fi
+
+    mkdir -p "$(dirname "$proposal")"
+    cp "$rendered" "$proposal"
+    echo "PROPOSED (existing file preserved): $PROPOSAL_ROOT/$rel.template"
+    return
   fi
+
+  if [[ $DRY_RUN -eq 1 ]]; then
+    echo "WOULD_INSTALL: $rel"
+    return
+  fi
+
+  mkdir -p "$(dirname "$dst")"
+  cp "$rendered" "$dst"
+  echo "INSTALLED: $rel"
 }
 
 install_or_propose "AGENTS.md"
@@ -91,8 +162,13 @@ for rel in \
   install_or_propose "$rel"
 done
 
-if [[ -f scripts/verify.sh ]]; then
-  chmod +x scripts/verify.sh
+if [[ $DRY_RUN -eq 0 ]]; then
+  mkdir -p .ai/migration .ai/tasks .ai/runtime .ai/logs .ai/tmp
+  if [[ -f scripts/verify.sh ]]; then
+    chmod +x scripts/verify.sh
+  fi
+else
+  echo "WOULD_ENSURE_EXECUTABLE: scripts/verify.sh"
 fi
 
 GITIGNORE_BLOCK='# dual-ai workflow local state
@@ -102,22 +178,33 @@ CLAUDE.local.md
 .ai/tmp/'
 
 if [[ ! -f .gitignore ]]; then
-  printf '%s\n' "$GITIGNORE_BLOCK" > .gitignore
-  echo "INSTALLED: .gitignore"
+  if [[ $DRY_RUN -eq 1 ]]; then
+    echo "WOULD_INSTALL: .gitignore"
+  else
+    printf '%s\n' "$GITIGNORE_BLOCK" > .gitignore
+    echo "INSTALLED: .gitignore"
+  fi
 elif ! grep -Fq '# dual-ai workflow local state' .gitignore; then
-  printf '\n%s\n' "$GITIGNORE_BLOCK" >> .gitignore
-  echo "UPDATED: .gitignore"
+  if [[ $DRY_RUN -eq 1 ]]; then
+    echo "WOULD_UPDATE: .gitignore"
+  else
+    printf '\n%s\n' "$GITIGNORE_BLOCK" >> .gitignore
+    echo "UPDATED: .gitignore"
+  fi
 else
   echo "UNCHANGED: .gitignore block already present"
 fi
 
-cat > .ai/migration/bootstrap.md <<EOF2
+if [[ ! -f .ai/migration/bootstrap.md ]]; then
+  if [[ $DRY_RUN -eq 1 ]]; then
+    echo "WOULD_INSTALL: .ai/migration/bootstrap.md"
+  else
+    cat > .ai/migration/bootstrap.md <<EOF2
 # Workflow bootstrap
 
 - Project: $PROJECT_NAME
-- Repository: $REPO_ROOT
-- Installed at: $TIMESTAMP
-- Kit: $KIT_ROOT
+- Repository: .
+- Kit version: $(tr -d '[:space:]' < "$KIT_ROOT/VERSION" 2>/dev/null || printf 'UNKNOWN')
 - Existing files were never overwritten.
 - Review proposals under: $PROPOSAL_ROOT
 
@@ -128,7 +215,16 @@ Next steps:
 4. Run aiwf-audit .
 5. Obtain cross-vendor review before committing the migration.
 EOF2
+    echo "INSTALLED: .ai/migration/bootstrap.md"
+  fi
+else
+  echo "UNCHANGED: .ai/migration/bootstrap.md"
+fi
 
 echo
-echo "Bootstrap complete. This project is installed, not yet operational."
-echo "Next: customize files, then run: aiwf-audit '$REPO_ROOT'"
+if [[ $DRY_RUN -eq 1 ]]; then
+  echo "Dry run complete. No target-repository files were changed."
+else
+  echo "Bootstrap complete. This project is installed, not yet operational."
+  echo "Next: customize files, then run: aiwf-audit '$REPO_ROOT'"
+fi

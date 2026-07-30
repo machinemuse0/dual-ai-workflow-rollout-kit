@@ -2,6 +2,9 @@
 
 这是一套用于把本地 Git 项目逐个迁移到 **Claude Code + Codex 双引擎工作流** 的本地工具包。
 
+当前版本：`1.0.0-rc.1`。运行时只依赖 Bash、Git 和常见 POSIX
+命令；自动化测试不会调用真实 Codex/Claude、网络或生产服务。
+
 ## 包含内容
 
 - `MASTER_ROLLOUT_PLAN.md`：完整规则、任务路由、风险门禁、存量项目迁移 SOP。
@@ -44,6 +47,7 @@ aiwf-bootstrap .
 
 ```bash
 aiwf-audit .
+aiwf-audit --format json .
 ./scripts/verify.sh --list
 ./scripts/verify.sh quick
 ```
@@ -52,6 +56,7 @@ aiwf-audit .
 
 ```bash
 aiwf-new-task retry-accounting-fix bug R2
+aiwf-task-state TASK-YYYYMMDD-retry-accounting-fix TRIAGED --actor human
 aiwf-worktree TASK-YYYYMMDD-retry-accounting-fix codex main
 ```
 
@@ -61,9 +66,37 @@ aiwf-worktree TASK-YYYYMMDD-retry-accounting-fix codex main
 
 - 脚本不会自动覆盖已有 `AGENTS.md`、`CLAUDE.md`、`scripts/verify.sh`。
 - 存在同名文件时，模板会放入 `.ai/migration-proposals/`，由 Codex 基于真实项目合并。
+- `aiwf-bootstrap --dry-run` 只报告动作，不修改目标仓库。
+- 重复运行 bootstrap 对相同文件保持幂等，不覆盖已有 proposal。
 - 工作区不干净时，`aiwf-bootstrap` 默认停止。
+- review wrapper 只接受干净、已提交的 Writer diff，并原子保存合法 verdict。
 - 工具包不自动 push、merge、deploy、安装依赖、访问生产环境或执行资金操作。
 - 不要对所有仓库一次性批量写入；一次迁移一个仓库。
+
+## 任务状态
+
+查询或更新任务状态：
+
+```bash
+aiwf-task-state TASK-YYYYMMDD-slug
+aiwf-task-state TASK-YYYYMMDD-slug PLANNED --actor claude
+aiwf-task-state TASK-YYYYMMDD-slug BLOCKED --actor codex --reason "missing fixture"
+aiwf-task-state TASK-YYYYMMDD-slug --resume --actor human --reason "fixture supplied"
+```
+
+命令会校验状态机、Owner gate 和 R3 最终批准，并把每次转换追加到
+`transitions.jsonl`。`task.md` 中的 `status` 仍是唯一当前状态源。
+
+## 工具包自身验证
+
+```bash
+./scripts/verify.sh --list
+./scripts/verify.sh quick
+./scripts/verify.sh full
+bin/aiwf-audit --format json .
+```
+
+测试只使用临时 Git 仓库与 fake model CLI。
 
 ## 最小成功标准
 
@@ -73,4 +106,3 @@ aiwf-worktree TASK-YYYYMMDD-retry-accounting-fix codex main
 2. quick/full verify 已定制且可运行。
 3. 迁移 diff 已由另一模型审查。
 4. 至少一个真实任务完整走完 task → plan → implement → cross-review → verify。
-

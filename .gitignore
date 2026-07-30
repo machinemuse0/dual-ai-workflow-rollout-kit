@@ -1,0 +1,5 @@
+# dual-ai workflow local state
+CLAUDE.local.md
+.ai/runtime/
+.ai/logs/
+.ai/tmp/

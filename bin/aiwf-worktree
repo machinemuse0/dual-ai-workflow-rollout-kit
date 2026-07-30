@@ -17,7 +17,16 @@ fi
 task_id="$1"
 writer="$2"
 base="${3:-main}"
+
+if ! printf '%s' "$task_id" | grep -Eq '^TASK-[0-9]{8}-[a-z0-9][a-z0-9-]*$'; then
+  echo "ERROR: invalid TASK_ID: $task_id" >&2
+  exit 2
+fi
 case "$writer" in codex|claude) ;; *) echo "ERROR: writer must be codex or claude" >&2; exit 2 ;; esac
+if [[ "$base" == -* || -z "$base" ]]; then
+  echo "ERROR: invalid base ref: $base" >&2
+  exit 2
+fi
 
 if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
   echo "ERROR: run inside a Git repository" >&2

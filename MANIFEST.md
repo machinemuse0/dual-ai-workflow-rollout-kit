@@ -26,6 +26,7 @@
 - `bin/aiwf-bootstrap`
 - `bin/aiwf-audit`
 - `bin/aiwf-new-task`
+- `bin/aiwf-task-state`
 - `bin/aiwf-worktree`
 - `bin/aiwf-review-codex`
 - `bin/aiwf-review-claude`
@@ -38,3 +39,19 @@
 - task/review/evidence templates
 - project context, working agreement, review policy
 - `scripts/verify.sh`
+
+## Portfolio templates
+
+- `portfolio/projects.template.yaml`
+- `portfolio/rollout.template.md`
+- `portfolio/duplicates.template.md`
+- `portfolio/inventory-evidence.template.md`
+- `portfolio/task-metrics.template.csv`
+
+## Self-verification
+
+- `scripts/verify.sh`
+- `tests/run.sh`
+- `.ai/workflow.yaml`
+- `docs/ai/PROJECT_CONTEXT.md`
+- `docs/ai/REVIEW_POLICY.md`
