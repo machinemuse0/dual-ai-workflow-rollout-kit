@@ -3,7 +3,7 @@ id: TASK-20260730-rollout-kit-hardening
 title: rollout kit hardening
 type: tooling
 risk: R2
-status: IN_REVIEW
+status: VERIFIED
 status_before_block: null
 owner: human
 planner: codex
@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: main
 created_at: 2026-07-30T21:00:04+0800
-updated_at: 2026-07-30T22:05:40+0800
+updated_at: 2026-07-30T22:23:39+0800
 ---
 
 # Task — rollout kit hardening
@@ -54,13 +54,13 @@ transitions, and has not completed a real repository pilot.
 
 ## Acceptance criteria
 
-- [ ] Existing CLI invocations remain compatible and new interfaces are documented.
-- [ ] Bootstrap dry-run is non-mutating and normal bootstrap is idempotent.
-- [ ] Audit has stable text/JSON output and rejects incomplete operational setups.
-- [ ] Task transitions enforce legal edges, human gates, blocking/resume, and terminal states.
-- [ ] Review wrappers preserve prior output on failure and never use real CLIs in tests.
-- [ ] `./scripts/verify.sh quick` and `full` pass without network access.
-- [ ] Claude cross-review has no unresolved BLOCKER/HIGH findings.
+- [x] Existing CLI invocations remain compatible and new interfaces are documented.
+- [x] Bootstrap dry-run is non-mutating and normal bootstrap is idempotent.
+- [x] Audit has stable text/JSON output and rejects incomplete operational setups.
+- [x] Task transitions enforce legal edges, human gates, blocking/resume, and terminal states.
+- [x] Review wrappers preserve prior output on failure and never use real CLIs in tests.
+- [x] `./scripts/verify.sh quick` and `full` pass without network access.
+- [x] Claude cross-review has no unresolved BLOCKER/HIGH findings.
 - [ ] AgentOps Guard retains its 117-test baseline and reaches `operational` only after the smoke task.
 
 ## Constraints and invariants

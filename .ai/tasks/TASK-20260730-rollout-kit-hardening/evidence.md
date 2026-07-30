@@ -34,7 +34,7 @@ Summary: 76 checks passed; JSON audit failures=0.
 | Atomic reviews | Fake success/failure/invalid-verdict/whitespace tests plus Writer, state, and clean-tree refusals |
 | Offline quick/full | Both verification modes passed without network/model calls |
 | Plan integrity | Supplied plan and master plan SHA-256 remain identical |
-| Cross-vendor review | Claude returned `CHANGES_REQUESTED`; all `MEDIUM` remediations implemented and awaiting targeted recheck |
+| Cross-vendor review | Claude returned `CHANGES_REQUESTED`; all `MEDIUM` remediations were implemented and targeted recheck returned `APPROVE` |
 | AgentOps Guard pilot | Migration and docs smoke task completed verification; Claude verdict `APPROVE` with two remediated `LOW` findings |
 
 ## Review-remediation evidence
@@ -48,10 +48,22 @@ Summary: 76 checks passed; JSON audit failures=0.
 - `codex-cli 0.146.0-alpha.3.1` exposes `--ephemeral` and
   `--sandbox read-only`.
 
+## Targeted recheck
+
+- Reviewer: Claude, fresh read-only context.
+- Remediation commit: `3653d39`.
+- Verdict: `APPROVE`.
+- Result: all three MEDIUM findings and the actionable LOW findings are
+  resolved; no new defect was reported.
+- Reviewer explicitly left AgentOps Guard baseline confirmation to the Owner.
+  Codex independently recorded audit failures=0, quick 16 passed, full 117
+  passed, expected release-gate blocking, and successful isolated wheel smoke
+  in the AgentOps Guard task evidence.
+
 ## Final state
 
 - [x] No unresolved BLOCKER/HIGH findings.
 - [x] Diff contains no unrelated business changes.
 - [x] Rollback is isolated to the hardening branch.
 - [x] No production, network, financial, on-chain, push, merge, tag, or release action.
-- Status: TARGETED_RECHECK_PENDING
+- Status: REVIEW_APPROVED_VERIFICATION_RECORDED

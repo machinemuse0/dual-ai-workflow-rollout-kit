@@ -11,3 +11,5 @@
 {"at":"2026-07-30T21:59:17+0800","from":"CHANGES_REQUESTED","to":"IN_PROGRESS","actor":"codex","reason":"Address accepted cross-vendor review findings"}
 {"at":"2026-07-30T22:05:40+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"Review remediations pass 47 quick and 76 full checks"}
 {"at":"2026-07-30T22:05:40+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"Committed remediation is ready for Claude targeted recheck"}
+{"at":"2026-07-30T22:23:39+0800","from":"IN_REVIEW","to":"APPROVED","actor":"claude","reason":"Targeted remediation recheck verdict APPROVE"}
+{"at":"2026-07-30T22:23:39+0800","from":"APPROVED","to":"VERIFIED","actor":"ci","reason":"47 quick checks, 76 full checks, audit, plan hash, and pilot evidence verified"}

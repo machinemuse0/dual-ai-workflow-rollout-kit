@@ -2,7 +2,8 @@
 
 Claude completed an independent read-only review with final verdict
 `CHANGES_REQUESTED`. It reported no BLOCKER or HIGH findings, three `MEDIUM`
-findings, and three `LOW` findings.
+findings, and three `LOW` findings. Claude then completed the targeted recheck
+of remediation commit `3653d39` with final verdict `APPROVE`.
 
 ## Findings
 
@@ -27,5 +28,5 @@ findings, and three `LOW` findings.
 - The pre-tool bootstrap transition history cannot be made replayable without
   rewriting an append-only audit record. It is documented above and does not
   affect executable state enforcement.
-- No BLOCKER/HIGH remains. Claude targeted recheck of the remediated `MEDIUM`
-  findings remains required before task approval.
+- No unresolved finding remains. The only retained item is the documented,
+  non-executable bootstrap-history migration exception.
