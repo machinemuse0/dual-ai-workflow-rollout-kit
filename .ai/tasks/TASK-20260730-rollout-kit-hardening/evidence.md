@@ -66,4 +66,9 @@ Summary: 76 checks passed; JSON audit failures=0.
 - [x] Diff contains no unrelated business changes.
 - [x] Rollback is isolated to the hardening branch.
 - [x] No production, network, financial, on-chain, push, merge, tag, or release action.
-- Status: REVIEW_APPROVED_VERIFICATION_RECORDED
+- [x] Owner explicitly approved both `READY_TO_MERGE` workflow gates.
+- [x] AgentOps Guard smoke task reached `DONE`; commit `6114b9b` records
+  workflow status `operational` with audit failures=0 and warnings=0.
+- [x] Rollout Kit version finalized from `1.0.0-rc.1` to `1.0.0`.
+- [x] Rollout Kit task reached `DONE` and workflow status is `operational`.
+- Status: DONE

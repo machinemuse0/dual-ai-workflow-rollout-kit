@@ -13,3 +13,5 @@
 {"at":"2026-07-30T22:05:40+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"Committed remediation is ready for Claude targeted recheck"}
 {"at":"2026-07-30T22:23:39+0800","from":"IN_REVIEW","to":"APPROVED","actor":"claude","reason":"Targeted remediation recheck verdict APPROVE"}
 {"at":"2026-07-30T22:23:39+0800","from":"APPROVED","to":"VERIFIED","actor":"ci","reason":"47 quick checks, 76 full checks, audit, plan hash, and pilot evidence verified"}
+{"at":"2026-07-30T22:32:40+0800","from":"VERIFIED","to":"READY_TO_MERGE","actor":"human","reason":"Owner explicitly approved both verified tasks for local completion"}
+{"at":"2026-07-30T22:32:40+0800","from":"READY_TO_MERGE","to":"DONE","actor":"codex","reason":"Hardening, cross-vendor review, remediation recheck, and AgentOps Guard Pilot completed"}

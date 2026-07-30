@@ -1,7 +1,7 @@
 version: 1
 project:
   name: "dual-ai-workflow-rollout-kit"
-  status: "installed" # installed | operational | paused | archived
+  status: "operational" # installed | operational | paused | archived
   default_risk: "R2"
   project_types: ["tooling", "workflow", "shell"]
 

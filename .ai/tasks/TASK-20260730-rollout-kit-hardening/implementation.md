@@ -62,8 +62,7 @@ shasum -a 256 MASTER_ROLLOUT_PLAN.md <supplied-plan>
 
 ## Known limitations and unknowns
 
-- Claude targeted recheck is required for the three remediated `MEDIUM`
-  findings before final approval.
+- No review or verification blocker remains.
 - No public remote, CI workflow, tag, push, merge, or release was created.
 
 ## Reviewer focus

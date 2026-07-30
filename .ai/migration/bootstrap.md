@@ -2,7 +2,7 @@
 
 - Project: dual-ai-workflow-rollout-kit
 - Repository: .
-- Kit version: 1.0.0-rc.1
+- Kit version: 1.0.0
 - Existing files were never overwritten.
 - Review proposals under: .ai/migration-proposals
 

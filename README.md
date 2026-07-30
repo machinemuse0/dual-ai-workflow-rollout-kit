@@ -2,7 +2,7 @@
 
 这是一套用于把本地 Git 项目逐个迁移到 **Claude Code + Codex 双引擎工作流** 的本地工具包。
 
-当前版本：`1.0.0-rc.1`。运行时只依赖 Bash、Git 和常见 POSIX
+当前版本：`1.0.0`。运行时只依赖 Bash、Git 和常见 POSIX
 命令；自动化测试不会调用真实 Codex/Claude、网络或生产服务。
 
 ## 包含内容
