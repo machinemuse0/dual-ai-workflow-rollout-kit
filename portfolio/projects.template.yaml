@@ -1,0 +1,34 @@
+version: 1
+generated_at: ""
+project_roots: []
+projects:
+  - id: "example"
+    name: "example"
+    absolute_path: "/path/to/example"
+    remote_url: "UNKNOWN"
+    default_branch: "main"
+    current_branch: "main"
+    dirty: false
+    last_commit_date: "UNKNOWN"
+    status: "active"
+    languages: []
+    frameworks: []
+    package_managers: []
+    build_files: []
+    ci_files: []
+    documented_setup_commands: []
+    documented_verify_commands: []
+    probable_quick_verify: []
+    probable_full_verify: []
+    external_dependencies: []
+    side_effects: []
+    secret_risk: "UNKNOWN"
+    production_risk: "UNKNOWN"
+    financial_or_onchain_risk: "UNKNOWN"
+    migration_risk: "R1"
+    migration_reason: ""
+    existing_ai_files: []
+    existing_workflow_conflicts: []
+    recommended_batch: "A"
+    recommended_pilot_task: ""
+    unknowns: []

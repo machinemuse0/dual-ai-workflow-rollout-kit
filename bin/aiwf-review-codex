@@ -1,0 +1,52 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  echo "Usage: aiwf-review-codex <TASK_ID> [BASE_REF]"
+}
+
+if [[ $# -lt 1 || $# -gt 2 ]]; then
+  usage >&2
+  exit 64
+fi
+
+task_id="$1"
+base="${2:-main}"
+
+command -v codex >/dev/null 2>&1 || { echo "ERROR: codex CLI not found" >&2; exit 2; }
+git rev-parse --show-toplevel >/dev/null 2>&1 || { echo "ERROR: run inside a Git repository" >&2; exit 3; }
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+task_dir=".ai/tasks/$task_id"
+[[ -d "$task_dir" ]] || { echo "ERROR: task not found: $task_dir" >&2; exit 4; }
+git rev-parse --verify "$base^{commit}" >/dev/null 2>&1 || { echo "ERROR: base ref not found: $base" >&2; exit 5; }
+
+mkdir -p "$task_dir/reviews"
+out="$task_dir/reviews/codex.md"
+
+prompt=$(cat <<EOF2
+Act as the independent cross-vendor reviewer for task $task_id.
+
+Read:
+- AGENTS.md and docs/ai/REVIEW_POLICY.md
+- $task_dir/task.md
+- $task_dir/plan.md
+- $task_dir/implementation.md
+- the diff from $base to HEAD
+- tests and verification evidence relevant to the change
+
+Rules:
+- This is read-only review. Do not modify files.
+- Use a fresh perspective; do not defend the Writer.
+- Review only bugs, regressions, missing edge cases, security, concurrency, data integrity, performance, observability, rollback and missing tests.
+- Ignore formatting/style already handled by tools.
+- Every finding must include Severity, Location, Problem, Evidence or counterexample, Expected behavior, and Minimal fix direction.
+- Audit every acceptance criterion.
+- End with exactly one verdict: APPROVE, REQUEST_CHANGES, or BLOCKED_BY_MISSING_EVIDENCE.
+- Output Markdown only.
+EOF2
+)
+
+codex exec --ephemeral --sandbox read-only "$prompt" > "$out"
+echo "Codex review written to: $out"

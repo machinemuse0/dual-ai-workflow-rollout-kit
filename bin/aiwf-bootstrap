@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: aiwf-bootstrap [--allow-dirty] [REPO_PATH]
+
+Install the dual-agent workflow scaffold without overwriting existing files.
+Existing conflicting files are copied as proposals under .ai/migration-proposals/.
+USAGE
+}
+
+ALLOW_DIRTY=0
+REPO_PATH="."
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --allow-dirty) ALLOW_DIRTY=1; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) REPO_PATH="$1"; shift ;;
+  esac
+done
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+KIT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
+TEMPLATE_ROOT="$KIT_ROOT/templates/project"
+
+if ! git -C "$REPO_PATH" rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "ERROR: not a Git repository: $REPO_PATH" >&2
+  exit 2
+fi
+
+REPO_ROOT="$(git -C "$REPO_PATH" rev-parse --show-toplevel)"
+cd "$REPO_ROOT"
+
+if [[ $ALLOW_DIRTY -eq 0 ]] && [[ -n "$(git status --porcelain)" ]]; then
+  echo "ERROR: working tree is not clean. Commit/stash intentionally, then rerun." >&2
+  git status --short >&2
+  exit 3
+fi
+
+PROJECT_NAME="$(basename "$REPO_ROOT")"
+TIMESTAMP="$(date '+%Y-%m-%dT%H:%M:%S%z')"
+PROPOSAL_ROOT=".ai/migration-proposals"
+mkdir -p "$PROPOSAL_ROOT" .ai/migration .ai/tasks .ai/runtime .ai/logs .ai/tmp
+
+render_file() {
+  local src="$1"
+  local dst="$2"
+  local parent
+  parent="$(dirname "$dst")"
+  mkdir -p "$parent"
+  sed "s/{{PROJECT_NAME}}/${PROJECT_NAME//\//\\\/}/g" "$src" > "$dst"
+}
+
+install_or_propose() {
+  local rel="$1"
+  local src="$TEMPLATE_ROOT/$rel"
+  local dst="$REPO_ROOT/$rel"
+
+  if [[ ! -e "$src" ]]; then
+    echo "ERROR: missing template: $src" >&2
+    exit 4
+  fi
+
+  if [[ -e "$dst" || -L "$dst" ]]; then
+    local proposal="$PROPOSAL_ROOT/$rel.template"
+    render_file "$src" "$proposal"
+    echo "PROPOSED (existing file preserved): $proposal"
+  else
+    render_file "$src" "$dst"
+    echo "INSTALLED: $rel"
+  fi
+}
+
+install_or_propose "AGENTS.md"
+install_or_propose "CLAUDE.md"
+install_or_propose ".ai/workflow.yaml"
+install_or_propose ".ai/README.md"
+install_or_propose "docs/ai/PROJECT_CONTEXT.md"
+install_or_propose "docs/ai/WORKING_AGREEMENT.md"
+install_or_propose "docs/ai/REVIEW_POLICY.md"
+install_or_propose "scripts/verify.sh"
+
+for rel in \
+  ".ai/templates/task.md" \
+  ".ai/templates/plan.md" \
+  ".ai/templates/implementation.md" \
+  ".ai/templates/review.md" \
+  ".ai/templates/resolution.md" \
+  ".ai/templates/evidence.md"; do
+  install_or_propose "$rel"
+done
+
+if [[ -f scripts/verify.sh ]]; then
+  chmod +x scripts/verify.sh
+fi
+
+GITIGNORE_BLOCK='# dual-ai workflow local state
+CLAUDE.local.md
+.ai/runtime/
+.ai/logs/
+.ai/tmp/'
+
+if [[ ! -f .gitignore ]]; then
+  printf '%s\n' "$GITIGNORE_BLOCK" > .gitignore
+  echo "INSTALLED: .gitignore"
+elif ! grep -Fq '# dual-ai workflow local state' .gitignore; then
+  printf '\n%s\n' "$GITIGNORE_BLOCK" >> .gitignore
+  echo "UPDATED: .gitignore"
+else
+  echo "UNCHANGED: .gitignore block already present"
+fi
+
+cat > .ai/migration/bootstrap.md <<EOF2
+# Workflow bootstrap
+
+- Project: $PROJECT_NAME
+- Repository: $REPO_ROOT
+- Installed at: $TIMESTAMP
+- Kit: $KIT_ROOT
+- Existing files were never overwritten.
+- Review proposals under: $PROPOSAL_ROOT
+
+Next steps:
+1. Merge any proposals with existing project rules.
+2. Replace TODO/UNKNOWN items using repository evidence.
+3. Configure scripts/verify.sh with real project commands.
+4. Run aiwf-audit .
+5. Obtain cross-vendor review before committing the migration.
+EOF2
+
+echo
+echo "Bootstrap complete. This project is installed, not yet operational."
+echo "Next: customize files, then run: aiwf-audit '$REPO_ROOT'"

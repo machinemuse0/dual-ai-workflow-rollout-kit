@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: aiwf-worktree <TASK_ID> <codex|claude> [BASE_BRANCH]
+
+Creates a sibling worktree and branch ai/<task>-<writer>.
+USAGE
+}
+
+if [[ $# -lt 2 || $# -gt 3 ]]; then
+  usage >&2
+  exit 64
+fi
+
+task_id="$1"
+writer="$2"
+base="${3:-main}"
+case "$writer" in codex|claude) ;; *) echo "ERROR: writer must be codex or claude" >&2; exit 2 ;; esac
+
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "ERROR: run inside a Git repository" >&2
+  exit 3
+fi
+
+root="$(git rev-parse --show-toplevel)"
+cd "$root"
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "ERROR: current worktree is dirty; create a deliberate checkpoint first" >&2
+  git status --short >&2
+  exit 4
+fi
+
+if [[ ! -d ".ai/tasks/$task_id" ]]; then
+  echo "ERROR: task directory not found: .ai/tasks/$task_id" >&2
+  exit 5
+fi
+
+if ! git rev-parse --verify "$base^{commit}" >/dev/null 2>&1; then
+  echo "ERROR: base branch/commit not found: $base" >&2
+  exit 6
+fi
+
+safe_task="$(printf '%s' "$task_id" | tr '[:upper:]' '[:lower:]' | tr -c 'a-z0-9-' '-')"
+branch="ai/${safe_task}-${writer}"
+repo_name="$(basename "$root")"
+parent="$(dirname "$root")"
+path="$parent/${repo_name}-${safe_task}-${writer}"
+
+if git show-ref --verify --quiet "refs/heads/$branch"; then
+  echo "ERROR: branch already exists: $branch" >&2
+  exit 7
+fi
+if [[ -e "$path" ]]; then
+  echo "ERROR: worktree path already exists: $path" >&2
+  exit 8
+fi
+
+git worktree add -b "$branch" "$path" "$base"
+
+cat <<EOF2
+Created worktree:
+  Task:   $task_id
+  Writer: $writer
+  Branch: $branch
+  Path:   $path
+
+Only $writer is the Writer in this worktree. Use the other vendor for independent review.
+EOF2

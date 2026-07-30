@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+usage() {
+  cat <<'USAGE'
+Usage: aiwf-new-task <slug> <type> <R0|R1|R2|R3>
+
+Example:
+  aiwf-new-task retry-accounting-fix bug R2
+USAGE
+}
+
+if [[ $# -ne 3 ]]; then
+  usage >&2
+  exit 64
+fi
+
+slug="$1"
+type="$2"
+risk="$3"
+
+if ! printf '%s' "$slug" | grep -Eq '^[a-z0-9][a-z0-9-]*$'; then
+  echo "ERROR: slug must match ^[a-z0-9][a-z0-9-]*$" >&2
+  exit 2
+fi
+
+case "$risk" in R0|R1|R2|R3) ;; *) echo "ERROR: risk must be R0, R1, R2, or R3" >&2; exit 2 ;; esac
+
+if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "ERROR: run inside a Git repository" >&2
+  exit 3
+fi
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if [[ ! -d .ai/templates ]]; then
+  echo "ERROR: .ai/templates missing; run aiwf-bootstrap first" >&2
+  exit 4
+fi
+
+base_id="TASK-$(date '+%Y%m%d')-$slug"
+task_id="$base_id"
+seq=2
+while [[ -e ".ai/tasks/$task_id" ]]; do
+  task_id="${base_id}-$(printf '%02d' "$seq")"
+  seq=$((seq + 1))
+done
+
+dir=".ai/tasks/$task_id"
+mkdir -p "$dir/reviews"
+created_at="$(date '+%Y-%m-%dT%H:%M:%S%z')"
+title="$(printf '%s' "$slug" | tr '-' ' ')"
+
+render() {
+  local src="$1"
+  local dst="$2"
+  sed \
+    -e "s/{{TASK_ID}}/$task_id/g" \
+    -e "s/{{TASK_TITLE}}/$title/g" \
+    -e "s/{{TASK_TYPE}}/$type/g" \
+    -e "s/{{TASK_RISK}}/$risk/g" \
+    -e "s/{{CREATED_AT}}/$created_at/g" \
+    "$src" > "$dst"
+}
+
+render .ai/templates/task.md "$dir/task.md"
+render .ai/templates/plan.md "$dir/plan.md"
+render .ai/templates/implementation.md "$dir/implementation.md"
+render .ai/templates/resolution.md "$dir/resolution.md"
+render .ai/templates/evidence.md "$dir/evidence.md"
+render .ai/templates/review.md "$dir/reviews/README.template.md"
+
+cat <<EOF2
+Created: $dir
+Task ID: $task_id
+
+Next:
+1. Complete $dir/task.md.
+2. Route Planner/Writer/Reviewer based on risk.
+3. Do not implement R2/R3 work until the plan is approved.
+EOF2
