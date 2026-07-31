@@ -38,7 +38,7 @@ projects:
       - "node --check scripts/cmc_top100_chanlun_backtest.mjs"
       - "git diff --check"
     probable_quick_verify:
-      - "node --test scripts/binance_klines.test.mjs scripts/followin_watchlist_news_review.test.mjs scripts/page_probe_sync.test.mjs scripts/signal_triage_snapshot.test.mjs scripts/tradingview_actionable_review.test.mjs scripts/tradingview_outcome_review.test.mjs"
+      - "node --test scripts/binance_klines.test.mjs scripts/followin_watchlist_news_review.test.mjs scripts/page_probe_sync.test.mjs scripts/quantdinger_tools.test.mjs scripts/signal_triage_snapshot.test.mjs scripts/tradingview_actionable_review.test.mjs scripts/tradingview_outcome_review.test.mjs"
       - "git diff --check"
     probable_full_verify:
       - "node --test scripts/*.test.mjs"

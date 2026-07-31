@@ -3,7 +3,7 @@ id: TASK-20260731-portfolio-readonly-inventory
 title: portfolio readonly inventory
 type: research
 risk: R1
-status: IN_REVIEW
+status: APPROVED
 status_before_block: null
 owner: human
 planner: codex
@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: main
 created_at: 2026-07-31T15:40:32+0800
-updated_at: 2026-07-31T15:46:16+0800
+updated_at: 2026-07-31T15:50:10+0800
 ---
 
 # Task — portfolio readonly inventory
@@ -60,15 +60,15 @@ workflow bootstrap or target-repository change.
 
 ## Acceptance criteria
 
-- [ ] `portfolio/projects.yaml` contains one complete `codex-tv-lab` record.
-- [ ] `portfolio/rollout.md` classifies the target as R2 / Batch B and records
+- [x] `portfolio/projects.yaml` contains one complete `codex-tv-lab` record.
+- [x] `portfolio/rollout.md` classifies the target as R2 / Batch B and records
       the remaining migration preconditions.
-- [ ] `portfolio/duplicates.md` and `portfolio/inventory-evidence.md` record
+- [x] `portfolio/duplicates.md` and `portfolio/inventory-evidence.md` record
       duplicate/worktree findings, commands, sources, and exclusions.
-- [ ] The target remains on the same commit, branch, upstream, worktree set, and
+- [x] The target remains on the same commit, branch, upstream, worktree set, and
       clean status after inspection and verification.
-- [ ] Rollout-kit quick, full, and audit verification pass.
-- [ ] No unresolved BLOCKER or HIGH independent-review findings remain.
+- [x] Rollout-kit quick, full, and audit verification pass.
+- [x] No unresolved BLOCKER or HIGH independent-review findings remain.
 
 ## Constraints and invariants
 
