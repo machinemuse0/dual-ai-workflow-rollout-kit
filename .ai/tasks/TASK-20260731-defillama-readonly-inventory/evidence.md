@@ -77,7 +77,7 @@ Summary: No template placeholders found; exit 1 means no match.
 | Cumulative duplicate and source evidence | Both explicit roots are present |
 | Target unchanged | Final snapshot remains clean at `f616eab` |
 | Rollout-kit verification | 47 quick and 76 full checks pass; audit has 0 failures |
-| Independent review | Pending committed-diff Claude review |
+| Independent review | Claude returned `APPROVE`; three LOW findings were accepted and resolved |
 
 ## Known baseline failures
 
@@ -87,8 +87,8 @@ Summary: No template placeholders found; exit 1 means no match.
 
 ## Final state
 
-- [ ] No unresolved BLOCKER/HIGH findings; independent review pending.
+- [x] No unresolved BLOCKER/HIGH findings; Claude returned `APPROVE`.
 - [x] Diff contains no unrelated changes.
 - [x] Rollback is documented; this R1 task does not modify the R3 target.
 - [x] R3 human approval is not applicable to the read-only inventory task.
-- Status: SELF_CHECKED
+- Status: APPROVED; final deterministic verification pending.

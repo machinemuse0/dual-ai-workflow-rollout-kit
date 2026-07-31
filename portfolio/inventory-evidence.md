@@ -94,6 +94,11 @@ All nine syntax checks, CLI help, and Git diff check exited 0. The documented
 - `HANDOFF.md` is stale relative to current Git and 95-case offline test evidence.
 - The repository is R2 because of data collection, CDP chart control, scheduling,
   network reads, report writes, and cross-repository signal publication.
+- `scripts/install_tv_schedule.sh` reads and writes crontab; installation remains
+  an explicit human-controlled side effect.
+- Existing TradingView policy denies order placement, wallet/private-key/seed
+  access, and broad chart/alert/watchlist mutation tools, supporting R2 rather
+  than R3 for the observed `codex-tv-lab` scope.
 
 ### `defillama`
 
