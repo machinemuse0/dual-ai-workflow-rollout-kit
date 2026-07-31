@@ -30,8 +30,9 @@ Summary: All full tests passed (76 checks); embedded audit reported 0 failures
 ```text
 Command: bin/aiwf-audit --format json .
 Exit code: 0
-Summary: 0 failures, 1 warning because the Wave 2 implementation was not yet
-         committed; 3 tasks discovered and 2 tasks DONE.
+Initial summary: 0 failures, 1 warning because the Wave 2 implementation was not
+                 yet committed.
+Clean post-review summary at 824d205: 0 failures, 0 warnings; working tree clean.
 ```
 
 ## Target repository verification
@@ -91,4 +92,4 @@ Summary: No template placeholders found; exit 1 means no match.
 - [x] Diff contains no unrelated changes.
 - [x] Rollback is documented; this R1 task does not modify the R3 target.
 - [x] R3 human approval is not applicable to the read-only inventory task.
-- Status: APPROVED; final deterministic verification pending.
+- Status: DONE.

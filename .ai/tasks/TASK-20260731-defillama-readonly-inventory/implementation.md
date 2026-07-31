@@ -9,7 +9,10 @@ Codex
 - Branch: `codex/phase1-defillama-inventory`
 - Worktree: `/Users/ssyuan/work/project/dual-ai-workflow-rollout-kit`
 - Base: `codex/phase1-codex-tv-lab-inventory @ 990f999`
-- Commits: recorded by `git log codex/phase1-codex-tv-lab-inventory..HEAD`
+- Content commit: `c9878fd`
+- Review-state commit: `5982b55`
+- Review resolution commit: `824d205`
+- Final task-state closeout: the branch tip containing this handoff
 
 ## Files changed
 

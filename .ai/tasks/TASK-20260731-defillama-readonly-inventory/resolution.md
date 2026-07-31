@@ -2,9 +2,9 @@
 
 | Finding | Disposition | Evidence / change | Commit |
 |---|---|---|---|
-| LOW: resolution still said review pending | ACCEPTED | Replaced the pending row with actual review dispositions and verdict | post-review resolution commit |
-| LOW: evidence still said SELF_CHECKED / review pending | ACCEPTED | Recorded Claude `APPROVE` and advanced the evidence status | post-review resolution commit |
-| LOW: cumulative evidence condensed Wave 1 R2 support | ACCEPTED | Restored the crontab side effect and explicit order/wallet denial evidence | post-review resolution commit |
+| LOW: resolution still said review pending | ACCEPTED | Replaced the pending row with actual review dispositions and verdict | `824d205` |
+| LOW: evidence still said SELF_CHECKED / review pending | ACCEPTED | Recorded Claude `APPROVE` and advanced the evidence status | `824d205` |
+| LOW: cumulative evidence condensed Wave 1 R2 support | ACCEPTED | Restored the crontab side effect and explicit order/wallet denial evidence | `824d205` |
 
 ## Recheck scope
 

@@ -7,3 +7,6 @@
 {"at":"2026-07-31T17:34:42+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"Cumulative portfolio parsed; target stayed clean; static checks and rollout-kit quick/full/audit passed"}
 {"at":"2026-07-31T17:35:44+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"Committed clean Wave 2 diff c9878fd is ready for independent Claude review"}
 {"at":"2026-07-31T17:40:22+0800","from":"IN_REVIEW","to":"APPROVED","actor":"claude","reason":"Independent Claude review returned APPROVE with three LOW findings and no BLOCKER/HIGH"}
+{"at":"2026-07-31T17:41:45+0800","from":"APPROVED","to":"VERIFIED","actor":"ci","reason":"Post-review quick/full verification passed and clean audit reported 0 failures and 0 warnings"}
+{"at":"2026-07-31T17:41:45+0800","from":"VERIFIED","to":"READY_TO_MERGE","actor":"human","reason":"Owner selected Wave 2 root and approved completion after successful review and verification; no push or merge performed"}
+{"at":"2026-07-31T17:41:45+0800","from":"READY_TO_MERGE","to":"DONE","actor":"codex","reason":"All Wave 2 acceptance criteria satisfied with Claude APPROVE, restored Wave 1 evidence, and unchanged clean R3 target"}
