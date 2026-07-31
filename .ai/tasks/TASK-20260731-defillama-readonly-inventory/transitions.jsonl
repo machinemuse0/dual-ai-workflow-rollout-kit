@@ -5,3 +5,4 @@
 {"at":"2026-07-31T17:33:00+0800","from":"PLAN_CHALLENGED","to":"PLAN_APPROVED","actor":"human","reason":"Owner selected defillama as the Phase 1 Wave 2 root"}
 {"at":"2026-07-31T17:33:00+0800","from":"PLAN_APPROVED","to":"IN_PROGRESS","actor":"codex","reason":"Writer appending the approved read-only Wave 2 inventory"}
 {"at":"2026-07-31T17:34:42+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"Cumulative portfolio parsed; target stayed clean; static checks and rollout-kit quick/full/audit passed"}
+{"at":"2026-07-31T17:35:44+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"Committed clean Wave 2 diff c9878fd is ready for independent Claude review"}

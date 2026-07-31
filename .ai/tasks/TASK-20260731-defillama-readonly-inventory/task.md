@@ -3,7 +3,7 @@ id: TASK-20260731-defillama-readonly-inventory
 title: defillama readonly inventory
 type: research
 risk: R1
-status: SELF_CHECKED
+status: IN_REVIEW
 status_before_block: null
 owner: human
 planner: codex
@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: codex/phase1-codex-tv-lab-inventory
 created_at: 2026-07-31T17:30:35+0800
-updated_at: 2026-07-31T17:34:42+0800
+updated_at: 2026-07-31T17:35:44+0800
 ---
 
 # Task — defillama readonly inventory
