@@ -30,8 +30,9 @@ Summary: All full tests passed (76 checks); embedded audit reported 0 failures
 ```text
 Command: bin/aiwf-audit --format json .
 Exit code: 0
-Summary: 0 failures, 1 warning because the implementation was not yet committed,
-         2 tasks discovered, 1 task DONE.
+Initial summary: 0 failures, 1 warning because the implementation was not yet
+                 committed.
+Clean post-review summary at 52deafc: 0 failures, 0 warnings; working tree clean.
 ```
 
 ## Target repository verification
@@ -86,4 +87,4 @@ Summary: No template placeholders found; exit 1 means no match.
 - [x] Diff contains no unrelated changes.
 - [x] Rollback is documented; this R1 task does not modify the R2 target.
 - [x] R3 human approval is not applicable.
-- Status: APPROVED; final deterministic verification pending.
+- Status: DONE.

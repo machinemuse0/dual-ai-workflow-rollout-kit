@@ -7,3 +7,6 @@
 {"at":"2026-07-31T15:45:34+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"Portfolio artifacts parsed; target stayed clean; target suite and rollout-kit quick/full/audit passed"}
 {"at":"2026-07-31T15:46:16+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"Committed clean diff d1feab4 is ready for independent other-vendor review"}
 {"at":"2026-07-31T15:50:10+0800","from":"IN_REVIEW","to":"APPROVED","actor":"claude","reason":"Independent Claude review returned APPROVE with three LOW findings and no BLOCKER/HIGH"}
+{"at":"2026-07-31T15:51:39+0800","from":"APPROVED","to":"VERIFIED","actor":"ci","reason":"Post-review quick/full verification passed and clean audit reported 0 failures and 0 warnings"}
+{"at":"2026-07-31T15:51:43+0800","from":"VERIFIED","to":"READY_TO_MERGE","actor":"human","reason":"Owner-approved plan requires task completion after successful review and deterministic verification; no push or merge performed"}
+{"at":"2026-07-31T15:51:47+0800","from":"READY_TO_MERGE","to":"DONE","actor":"codex","reason":"All acceptance criteria satisfied with Claude APPROVE, deterministic verification evidence, and unchanged clean target repository"}

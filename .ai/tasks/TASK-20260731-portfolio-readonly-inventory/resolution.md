@@ -2,9 +2,9 @@
 
 | Finding | Disposition | Evidence / change | Commit |
 |---|---|---|---|
-| LOW: resolution still said review pending | ACCEPTED | Replaced the pending row with actual review dispositions and verdict | post-review resolution commit |
-| LOW: evidence still said SELF_CHECKED / review pending | ACCEPTED | Recorded Claude `APPROVE` and advanced the evidence status | post-review resolution commit |
-| LOW: probable quick verify omitted one offline test file | ACCEPTED | Added `scripts/quantdinger_tools.test.mjs`, so the explicit quick command names all seven verified offline test files | post-review resolution commit |
+| LOW: resolution still said review pending | ACCEPTED | Replaced the pending row with actual review dispositions and verdict | `52deafc` |
+| LOW: evidence still said SELF_CHECKED / review pending | ACCEPTED | Recorded Claude `APPROVE` and advanced the evidence status | `52deafc` |
+| LOW: probable quick verify omitted one offline test file | ACCEPTED | Added `scripts/quantdinger_tools.test.mjs`, so the explicit quick command names all seven verified offline test files | `52deafc` |
 
 ## Recheck scope
 

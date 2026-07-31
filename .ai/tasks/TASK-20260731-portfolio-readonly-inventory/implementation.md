@@ -9,7 +9,10 @@ Codex
 - Branch: `codex/phase1-codex-tv-lab-inventory`
 - Worktree: `/Users/ssyuan/work/project/dual-ai-workflow-rollout-kit`
 - Base: `main @ 3f1e861120fee0c5da6846402a681ff8a0d9c110`
-- Commits: recorded by `git log main..HEAD` after the local review checkpoint
+- Content commit: `d1feab4`
+- Review-state commit: `564fd5e`
+- Review resolution commit: `52deafc`
+- Final task-state closeout: the branch tip containing this handoff
 
 ## Files changed
 
