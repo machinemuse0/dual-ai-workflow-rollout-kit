@@ -1,7 +1,8 @@
 version: 1
-generated_at: "2026-07-31T15:41:40+08:00"
+generated_at: "2026-07-31T17:31:08+08:00"
 project_roots:
   - "/Users/ssyuan/work/test/codex-tv-lab"
+  - "/Users/ssyuan/work/test/defillama"
 projects:
   - id: "codex-tv-lab"
     name: "codex-tv-lab"
@@ -83,3 +84,91 @@ projects:
       - "Operational completion of the three workstreams recorded in HANDOFF.md is unconfirmed."
       - "Live CDP, network, QuantDinger, signal publication, and CMC data-input validation were not run during inventory."
       - "Sensitive configuration contents and provider authentication state were not inspected."
+  - id: "defillama"
+    name: "defillama"
+    absolute_path: "/Users/ssyuan/work/test/defillama"
+    remote_url: "REDACTED_CONFIGURED"
+    default_branch: "UNKNOWN"
+    current_branch: "main"
+    upstream_branch: "origin/main"
+    head_commit: "f616eab4349cb1b5b8d0d0bcfb2f1545f8cd8ed7"
+    dirty: false
+    worktree_count: 1
+    last_commit_date: "2026-07-31T17:26:23+08:00"
+    status: "active"
+    languages:
+      - "JavaScript (ESM)"
+      - "HTML"
+      - "CSS"
+      - "JSON"
+      - "Markdown"
+    frameworks:
+      - "Node.js"
+      - "Vite"
+      - "Sui TypeScript SDK"
+      - "Wallet Standard"
+      - "ZO SDK"
+    package_managers:
+      - "npm"
+    build_files:
+      - "package.json"
+      - "tools/zo-usdz-rescue/package.json"
+      - "tools/zo-usdz-rescue/package-lock.json"
+    ci_files: []
+    documented_setup_commands:
+      - "cd tools/zo-usdz-rescue && npm ci"
+      - "npm run zo:dev"
+    documented_verify_commands:
+      - "npm run zo:build"
+    probable_quick_verify:
+      - "node --check scripts/llama.mjs"
+      - "node --check scripts/defi-yield-scan.mjs"
+      - "node --check scripts/lib/common.mjs"
+      - "node --check scripts/cmd/market.mjs"
+      - "node --check scripts/cmd/price.mjs"
+      - "node --check scripts/cmd/protocol.mjs"
+      - "node --check scripts/cmd/scan.mjs"
+      - "node --check scripts/cmd/watch.mjs"
+      - "node --check tools/zo-usdz-rescue/src/main.js"
+      - "node scripts/llama.mjs --help"
+      - "git diff --check"
+    probable_full_verify:
+      - "npm run zo:build"
+      - "All probable_quick_verify commands"
+      - "Offline tests with fake wallet, fake Sui client, and deterministic transaction fixtures must be added before R3 migration is operational"
+    external_dependencies:
+      - "DefiLlama public APIs"
+      - "Sui mainnet fullnode RPC"
+      - "Pyth Hermes mainnet price service"
+      - "Slush browser wallet"
+      - "ZO SDK and deployed Sui contracts"
+      - "Browser runtime for the Vite rescue page"
+    side_effects:
+      - "DefiLlama commands perform network reads and may write cache files under .cache/llama"
+      - "watch add/remove updates tracked config/watchlist.json"
+      - "--out writes user-selected report files"
+      - "The rescue tool connects to Slush and performs a Sui dry-run during preview"
+      - "After explicit confirmation and wallet approval, the rescue tool can sign and submit a Sui mainnet transaction"
+      - "The rescue transaction redeems the pinned address's entire USDZ balance into the selected output asset"
+    secret_risk: "HIGH: browser-wallet connection and signing authority are in scope; the tool says it never requests mnemonic/private-key material, and local settings contents were not read"
+    production_risk: "HIGH: the rescue tool is pinned to Sui mainnet and can submit a real transaction"
+    financial_or_onchain_risk: "R3: real wallet approval, full-balance redemption, signing, and Sui mainnet submission are implemented"
+    migration_risk: "R3"
+    migration_reason: "The read-only DefiLlama CLI shares a repository with a mainnet wallet transaction builder that can redeem an entire token balance; repository-level migration must use the highest risk class."
+    existing_ai_files:
+      - ".claude/skills/defillama/SKILL.md"
+      - ".claude/settings.local.json (local, contents not read)"
+    existing_workflow_conflicts:
+      - "The DefiLlama skill declares a read-only data-layer boundary, while the same repository also contains an on-chain execution tool."
+      - "No root AGENTS.md or CLAUDE.md exists."
+      - "No standardized scripts/verify.sh quick/full entrypoint exists."
+      - "No CI configuration or automated test suite was found."
+      - "The R3 rescue path needs scoped rules and fake wallet/client tests before workflow status can become operational."
+    recommended_batch: "C"
+    recommended_pilot_task: "Add a deterministic no-network test for llama CLI help and invalid-command handling without touching the rescue tool."
+    unknowns:
+      - "Remote default branch is unconfirmed because refs/remotes/origin/HEAD is not symbolic."
+      - "Exact remote URL is intentionally redacted."
+      - "The documented npm run zo:build command was not run because Phase 1 does not write target build artifacts."
+      - "No live wallet, Sui RPC, Pyth, ZO contract, dry-run, signing, or mainnet submission path was exercised."
+      - "Dependency audit and current package vulnerability state were not checked because network access and installation were excluded."

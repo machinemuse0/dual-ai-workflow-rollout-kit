@@ -1,0 +1,7 @@
+{"at":"2026-07-31T17:30:35+0800","from":null,"to":"DRAFT","actor":"system","reason":"task created"}
+{"at":"2026-07-31T17:33:00+0800","from":"DRAFT","to":"TRIAGED","actor":"codex","reason":"Scope, R1 inventory risk, R3 target risk, and read-only boundary recorded"}
+{"at":"2026-07-31T17:33:00+0800","from":"TRIAGED","to":"PLANNED","actor":"codex","reason":"Decision-complete Wave 2 cumulative inventory plan recorded"}
+{"at":"2026-07-31T17:33:00+0800","from":"PLANNED","to":"PLAN_CHALLENGED","actor":"codex","reason":"Plan checked against tracked mainnet wallet path, safe verification limits, and Wave 1 compatibility"}
+{"at":"2026-07-31T17:33:00+0800","from":"PLAN_CHALLENGED","to":"PLAN_APPROVED","actor":"human","reason":"Owner selected defillama as the Phase 1 Wave 2 root"}
+{"at":"2026-07-31T17:33:00+0800","from":"PLAN_APPROVED","to":"IN_PROGRESS","actor":"codex","reason":"Writer appending the approved read-only Wave 2 inventory"}
+{"at":"2026-07-31T17:34:42+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"Cumulative portfolio parsed; target stayed clean; static checks and rollout-kit quick/full/audit passed"}
