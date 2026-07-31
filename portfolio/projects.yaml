@@ -1,0 +1,85 @@
+version: 1
+generated_at: "2026-07-31T15:41:40+08:00"
+project_roots:
+  - "/Users/ssyuan/work/test/codex-tv-lab"
+projects:
+  - id: "codex-tv-lab"
+    name: "codex-tv-lab"
+    absolute_path: "/Users/ssyuan/work/test/codex-tv-lab"
+    remote_url: "REDACTED_CONFIGURED"
+    default_branch: "UNKNOWN"
+    current_branch: "main"
+    upstream_branch: "origin/main"
+    head_commit: "be96cbf7761e91e58eff8ce951d79fece0acb568"
+    dirty: false
+    worktree_count: 1
+    last_commit_date: "2026-07-31T15:27:36+08:00"
+    status: "active"
+    languages:
+      - "JavaScript (ESM)"
+      - "Bash"
+      - "Pine Script"
+      - "Python"
+      - "JSON"
+      - "Markdown"
+    frameworks:
+      - "Node.js built-in test runner"
+      - "Chrome DevTools Protocol"
+      - "TradingView Pine Script"
+      - "QuantDinger strategy tooling"
+    package_managers: []
+    build_files: []
+    ci_files: []
+    documented_setup_commands: []
+    documented_verify_commands:
+      - "node --test scripts/page_probe_sync.test.mjs"
+      - "node --test scripts/signal_triage_snapshot.test.mjs scripts/page_probe_sync.test.mjs"
+      - "node --test scripts/*.test.mjs"
+      - "node --check scripts/cmc_top100_chanlun_backtest.mjs"
+      - "git diff --check"
+    probable_quick_verify:
+      - "node --test scripts/binance_klines.test.mjs scripts/followin_watchlist_news_review.test.mjs scripts/page_probe_sync.test.mjs scripts/signal_triage_snapshot.test.mjs scripts/tradingview_actionable_review.test.mjs scripts/tradingview_outcome_review.test.mjs"
+      - "git diff --check"
+    probable_full_verify:
+      - "node --test scripts/*.test.mjs"
+      - "git diff --check"
+    external_dependencies:
+      - "TradingView Desktop via localhost CDP at 127.0.0.1:9222"
+      - "Binance REST market data"
+      - "Followin news through configured MCP tooling"
+      - "QuantDinger data and strategy tooling"
+      - "openai-bot signal-triage consumer"
+      - "Local CMC top-100 OHLCV input artifacts"
+    side_effects:
+      - "Writes generated data and reports under gitignored data/ and reports/"
+      - "Temporarily switches TradingView symbols and timeframes, then restores the original chart"
+      - "Reads external market and news data when live commands are invoked"
+      - "scripts/install_tv_schedule.sh can install or replace a user crontab block"
+      - "Signal-triage publication writes an atomic pointer consumed by another repository"
+    secret_risk: "MEDIUM: ignored .env and local/provider configuration exist; contents were not read"
+    production_risk: "MEDIUM: scheduled automation and cross-repository signal publication exist, but no production execution was observed"
+    financial_or_onchain_risk: "RESEARCH_ONLY: market analysis and trading signals are present; documented policy denies orders, wallet access, and key access"
+    migration_risk: "R2"
+    migration_reason: "Data collection, backtesting, network reads, CDP chart control, scheduled jobs, report writes, and cross-repository signal publication require full review and quick/full verification."
+    existing_ai_files:
+      - ".codex/config.toml"
+      - ".codex/tradingview-automation-permissions.md"
+      - ".codex/second-stage-verification-checklist.md"
+      - ".codex/third-stage-outcome-review.md"
+      - ".claude/settings.local.json (local, contents not read)"
+      - "HANDOFF.md"
+    existing_workflow_conflicts:
+      - "HANDOFF.md records main @ 952a1e1 and dirty, while current Git evidence is main @ be96cbf and clean."
+      - "HANDOFF.md says the full test suite was not run, while the current offline suite passes 95 cases."
+      - "HANDOFF.md still marks three workstreams in_progress; clean Git state does not prove their operational completion."
+      - "No root AGENTS.md or CLAUDE.md exists."
+      - "No standardized scripts/verify.sh quick/full entrypoint exists."
+      - "Existing .codex permissions must be reconciled without weakening the read-only TradingView allowlist."
+    recommended_batch: "B"
+    recommended_pilot_task: "Add a no-network regression test proving scripts/run_tv_scheduled.sh never modifies crontab and only scripts/install_tv_schedule.sh owns that side effect."
+    unknowns:
+      - "Remote default branch is unconfirmed because refs/remotes/origin/HEAD is not symbolic."
+      - "Exact remote URL is intentionally redacted."
+      - "Operational completion of the three workstreams recorded in HANDOFF.md is unconfirmed."
+      - "Live CDP, network, QuantDinger, signal publication, and CMC data-input validation were not run during inventory."
+      - "Sensitive configuration contents and provider authentication state were not inspected."
