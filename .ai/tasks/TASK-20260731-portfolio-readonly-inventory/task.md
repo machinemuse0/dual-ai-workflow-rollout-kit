@@ -3,7 +3,7 @@ id: TASK-20260731-portfolio-readonly-inventory
 title: portfolio readonly inventory
 type: research
 risk: R1
-status: SELF_CHECKED
+status: IN_REVIEW
 status_before_block: null
 owner: human
 planner: codex
@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: main
 created_at: 2026-07-31T15:40:32+0800
-updated_at: 2026-07-31T15:45:34+0800
+updated_at: 2026-07-31T15:46:16+0800
 ---
 
 # Task — portfolio readonly inventory

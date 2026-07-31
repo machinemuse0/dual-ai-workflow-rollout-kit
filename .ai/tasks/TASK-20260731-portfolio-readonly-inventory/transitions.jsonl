@@ -5,3 +5,4 @@
 {"at":"2026-07-31T15:43:21+0800","from":"PLAN_CHALLENGED","to":"PLAN_APPROVED","actor":"human","reason":"Owner explicitly requested implementation of the approved Phase 1 Wave 1 plan"}
 {"at":"2026-07-31T15:43:24+0800","from":"PLAN_APPROVED","to":"IN_PROGRESS","actor":"codex","reason":"Writer generating approved management-repository inventory artifacts"}
 {"at":"2026-07-31T15:45:34+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"Portfolio artifacts parsed; target stayed clean; target suite and rollout-kit quick/full/audit passed"}
+{"at":"2026-07-31T15:46:16+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"Committed clean diff d1feab4 is ready for independent other-vendor review"}
