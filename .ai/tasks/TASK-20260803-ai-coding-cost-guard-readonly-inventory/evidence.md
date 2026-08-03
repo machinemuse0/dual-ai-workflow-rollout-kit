@@ -96,7 +96,7 @@ Summary: No whitespace errors.
 | Cumulative duplicate and source evidence | Three explicit roots are present; sibling scan remains excluded |
 | Target unchanged | Final snapshot remains clean at `6114b9b`; temporary clone uses the same commit |
 | Rollout-kit verification | 47 quick and 76 full checks pass; audit has 0 failures |
-| Independent review | BLOCKED: Claude Code 2.1.214 reports `loggedIn: false` |
+| Independent review | IN_REVIEW: authentication restored; corrected wrapper retry pending |
 
 ## Known baseline failures
 
@@ -112,8 +112,12 @@ Summary: No whitespace errors.
 - [x] Rollback is a management-repository revert; the target remains read-only.
 - [x] Release, network, production, financial, on-chain, push, merge, and tag
       actions remain human-controlled.
-- Review command: `bin/aiwf-review-claude TASK-20260803-ai-coding-cost-guard-readonly-inventory df3303a`
-- Review command exit code: 8; existing review artifact was preserved.
-- Authentication evidence: `claude auth status` exited 1 with
-  `loggedIn: false`, `authMethod: none`.
-- Status: BLOCKED pending Claude authentication and independent review.
+- First review command exit code: 8; sandbox-visible authentication was absent
+  and no review artifact was replaced.
+- After Owner login, sandbox-external `claude auth status` exited 0 and confirmed
+  authentication; no account identifiers are copied into this evidence.
+- First authenticated retry completed model output but exited 1 while moving it
+  because the empty task `reviews/` directory was not preserved by Git. No
+  verdict was adopted and no partial review file remains.
+- Remediation: added tracked `reviews/README.md`; corrected retry pending.
+- Status: IN_REVIEW.

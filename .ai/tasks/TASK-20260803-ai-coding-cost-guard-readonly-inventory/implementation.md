@@ -11,8 +11,10 @@ Codex
 - Base: `codex/phase1-defillama-inventory @ df3303a`
 - Content commit: `9c459c6`
 - Review-state commit: `6846ce2`
+- Blocked-state commit: `964dec5`
+- Resume-state commit: `e18294b`
 - Review resolution commit: pending
-- Blocked-state closeout: the branch tip containing this handoff
+- Final task-state closeout: pending
 
 ## Files changed
 
@@ -85,8 +87,13 @@ All shell commands were executed through the required `rtk` prefix.
 
 ## Deviations from approved plan
 
-- Claude Code is installed but not logged in, so the mandatory independent
-  review could not run. The task is `BLOCKED` rather than falsely completed.
+- Claude Code was initially unavailable in the sandbox and the task was
+  correctly blocked. After the Owner restored authentication, the task resumed
+  to `IN_REVIEW`.
+- The first authenticated wrapper run generated model output but could not move
+  it atomically because the empty `reviews/` directory was absent after the
+  isolated worktree was reconstructed. No verdict was adopted. A tracked
+  `reviews/README.md` now preserves the required directory for the retry.
 - The canonical full attempt was blocked from writing build metadata; the
   approved plan records the source-identical temporary-clone verification path.
 
@@ -96,8 +103,8 @@ All shell commands were executed through the required `rtk` prefix.
   doctor, capture, schedule installation, and publication paths were excluded.
 - External beta, P0/P1 bug-bar, and 30-day accuracy evidence remain pending.
 - Remote default remains `UNKNOWN` because local `origin/HEAD` is not symbolic.
-- Claude independent review remains pending until local authentication is
-  restored.
+- Claude independent review remains pending until the corrected wrapper retry
+  finishes.
 
 ## Reviewer focus
 
