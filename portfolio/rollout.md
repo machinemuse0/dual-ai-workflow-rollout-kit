@@ -164,5 +164,7 @@ For `ai-coding-cost-guard`, `Audit=pass`, `Cross-review=pass`, and
 `Operational=yes` derive from the current zero-failure audit and completed
 `TASK-20260730-contributor-workflow-docs` review. The older migration-evidence
 drift was corrected and independently approved on the local
-`codex/refresh-workflow-migration-evidence` branch; it is not described as
-merged or pushed into `release/v1.0`.
+`codex/refresh-workflow-migration-evidence` branch. That fix is not merged or
+pushed, so the inventoried `release/v1.0 @ 6114b9b` checkout still carries the
+stale file; the current operational status derives from the completed task and
+workflow audit.

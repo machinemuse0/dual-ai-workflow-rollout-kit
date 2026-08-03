@@ -66,6 +66,10 @@ bin/aiwf-audit --format json .
 - The approved safe test route was refined after plain system Python lacked the
   optional audio dependency: the same suite was rerun with the repository's
   pre-existing ignored virtual environment. No dependency was installed.
+- Claude returned `APPROVE` with two `LOW` durability/clarity findings. Both
+  were accepted: the AgentOps worktree count is now explicitly time-bound and
+  the canonical `release/v1.0` checkout is explicitly identified as still
+  carrying the stale file until the local fix is integrated.
 
 ## Known limitations and unknowns
 

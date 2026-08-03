@@ -252,7 +252,7 @@ projects:
       - "docs/ai/WORKING_AGREEMENT.md"
       - "docs/ai/REVIEW_POLICY.md"
     existing_workflow_conflicts:
-      - "The Wave 3 migration-evidence drift was corrected and independently reviewed on local branch codex/refresh-workflow-migration-evidence; that branch is not pushed or merged into release/v1.0."
+      - "The Wave 3 migration-evidence drift was corrected and independently reviewed on local branch codex/refresh-workflow-migration-evidence, but the branch is not pushed or merged, so the inventoried release/v1.0 checkout still contains the stale evidence file."
       - "The release/v1.0 branch still packages version 0.9.0 and intentionally blocks target 1.0.0 until external beta, bug-bar, and accuracy evidence exists."
       - "Canonical-source full verification writes build metadata; read-only inventory must run that step in a writable temporary clone at the same commit."
     recommended_batch: "B"
@@ -263,7 +263,7 @@ projects:
       - "External beta, two-week P0/P1 bug-bar, and 30-day accuracy evidence remain pending."
       - "No real AICG_HOME, Codex/Claude session body, config value, auth material, provider plugin, real capture command, or online doctor path was inspected or executed."
       - "No PyPI access, dependency installation into the target environment, tag, publication, or release action was performed."
-      - "The reviewed local documentation-fix branch is not pushed or merged; its temporary linked worktree remains present for handoff."
+      - "worktree_count=2 is a time-bound Wave 4 snapshot: the second entry is a transient /private/tmp handoff worktree for the reviewed local documentation-fix branch and must be rechecked after integration or pruning."
   - id: "ket"
     name: "KET Tutor Mac Brain"
     absolute_path: "/Users/ssyuan/work/study/ket"

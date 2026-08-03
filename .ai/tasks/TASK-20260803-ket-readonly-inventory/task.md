@@ -3,7 +3,7 @@ id: TASK-20260803-ket-readonly-inventory
 title: ket readonly inventory
 type: research
 risk: R1
-status: IN_REVIEW
+status: DONE
 status_before_block: null
 owner: human
 planner: codex
@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: codex/phase1-ai-coding-cost-guard-inventory
 created_at: 2026-08-03T22:54:54+0800
-updated_at: 2026-08-03T23:01:41+0800
+updated_at: 2026-08-03T23:06:33+0800
 ---
 
 # Task — ket readonly inventory
@@ -74,7 +74,7 @@ stale after the dedicated correction task completed.
       network, audio, model, server, and firmware paths remain unexecuted.
 - [x] `ket` ends at the same branch, commit, upstream/remote state, worktree set,
       and clean status.
-- [ ] Rollout-kit quick/full/audit and independent Claude review pass with no
+- [x] Rollout-kit quick/full/audit and independent Claude review pass with no
       unresolved BLOCKER/HIGH findings.
 
 ## Constraints and invariants
