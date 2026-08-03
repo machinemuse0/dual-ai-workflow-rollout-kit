@@ -2,18 +2,20 @@
 
 ## Portfolio summary
 
-- Completed inventory waves: Phase 1 / Wave 1, Wave 2, and Wave 3
+- Completed inventory waves: Phase 1 / Wave 1, Wave 2, Wave 3, and Wave 4
 - Roots inspected:
   - `/Users/ssyuan/work/test/codex-tv-lab`
   - `/Users/ssyuan/work/test/defillama`
   - `/Users/ssyuan/work/tools/ai-coding-cost-guard`
-- Repositories recorded: 3
-- Risk distribution: R0 0 / R1 0 / R2 2 / R3 1
+  - `/Users/ssyuan/work/study/ket`
+- Repositories recorded: 4
+- Risk distribution: R0 0 / R1 0 / R2 3 / R3 1
 - Clean snapshots:
   - `codex-tv-lab`: `main @ be96cbf`, upstream `origin/main`, one worktree
   - `defillama`: `main @ f616eab`, upstream `origin/main`, one worktree
   - `ai-coding-cost-guard`: `release/v1.0 @ 6114b9b`, upstream
-    `origin/release/v1.0`, one worktree
+    `origin/release/v1.0`; plus one clean local documentation-fix worktree
+  - `ket`: `main @ 11f97b3`, no upstream or remote, one worktree
 - AgentOps Guard pilot: completed before Wave 3 and now represented by the
   inventoried `ai-coding-cost-guard` root
 
@@ -27,7 +29,8 @@ repository and does not infer the state of unvisited sibling repositories.
 - New pilot selected in this wave: none
 - Reason: Wave 3 inventories the already migrated pilot repository. Its prior
   documentation task was R1, but repository-wide privacy, persistence, command-
-  capture, and plugin boundaries remain R2.
+  capture, and plugin boundaries remain R2. Wave 4 adds another R2 repository,
+  not a new pilot.
 
 ## Batch A — R0/R1
 
@@ -80,6 +83,31 @@ read-only wave examines at least one low-risk tool or documentation repository.
      established the operational workflow. Future changes should continue to
      cover no-raw capture and print-only scheduler behavior.
 
+3. `ket`
+   - Why: local child voice tutor combining a LAN FastAPI/WebSocket service,
+     shared-token and WiFi configuration, SQLite child-session history,
+     Ollama/STT/TTS/audio paths, and ESP32-S3 firmware/device operations.
+   - Verified baseline: the repository's existing virtual environment passes
+     all 32 model-free unit tests; material validation and nine deterministic
+     regression cases pass; CLI help and Git diff checks pass.
+   - Migration preconditions:
+     1. Make non-loopback startup fail closed when the shared token is empty or
+        still the checked-in development placeholder.
+     2. Define and test authentication/authorization for the dashboard and
+        session-detail routes before exposing child records on a LAN.
+     3. Define retention, deletion, redaction, and access rules for child IDs,
+        transcripts, corrections, word history, confidence, latency, audio,
+        SQLite, and logs.
+     4. Split deterministic offline verification from explicit local-model,
+        audio-device, LAN integration, firmware build, flash, and hardware
+        acceptance lanes.
+     5. Reconcile the README's "Mac side only" boundary with the now-tracked
+        ESP32 firmware and document ownership/rollback for device changes.
+     6. Add a portable `scripts/verify.sh` quick/full entrypoint without making
+        optional heavyweight dependencies part of every quick run.
+   - Recommended smoke task: add a no-network startup regression proving that
+     non-loopback binding is rejected when the shared token is empty/default.
+
 ## Batch C — R3
 
 1. `defillama`
@@ -107,8 +135,8 @@ read-only wave examines at least one low-risk tool or documentation repository.
 
 ## Owner decisions required
 
-- Choose the next explicit repository root for Phase 1 Wave 4, or close the
-  incremental Phase 1 inventory after these three repositories.
+- Choose the next explicit repository root for Phase 1 Wave 5, or close the
+  incremental Phase 1 inventory after these four repositories.
 - Before Phase 3 begins for `codex-tv-lab`, confirm whether the three handoff
   workstreams are complete, deferred, or remain active.
 - Decide how the existing root `HANDOFF.md` should be refreshed or migrated into
@@ -119,6 +147,9 @@ read-only wave examines at least one low-risk tool or documentation repository.
 - Before any AgentOps Guard v1.0 release action, provide real external beta,
   P0/P1 bug-bar, and accuracy-audit evidence; Wave 3 does not satisfy or waive
   those release gates.
+- Before `ket` migration, decide whether the parent dashboard is loopback-only
+  or separately authenticated on LAN, and approve any physical firmware flash
+  or live child/audio validation as a manual lane.
 
 ## Progress
 
@@ -127,9 +158,11 @@ read-only wave examines at least one low-risk tool or documentation repository.
 | `codex-tv-lab` | R2 | inventoried | not created | pending Phase 3 | pending Phase 3 | recommended | no |
 | `defillama` | R3 | inventoried | not created | pending Phase 3 | pending Phase 3 | recommended | no |
 | `ai-coding-cost-guard` | R2 | inventoried | content integrated into `release/v1.0` | pass | pass | completed | yes |
+| `ket` | R2 | inventoried | not created | pending Phase 3 | pending Phase 3 | recommended | no |
 
 For `ai-coding-cost-guard`, `Audit=pass`, `Cross-review=pass`, and
 `Operational=yes` derive from the current zero-failure audit and completed
-`TASK-20260730-contributor-workflow-docs` review. The older
-`.ai/migration/evidence.md` still says review pending / installed and is recorded
-as stale evidence, not used as the current status source.
+`TASK-20260730-contributor-workflow-docs` review. The older migration-evidence
+drift was corrected and independently approved on the local
+`codex/refresh-workflow-migration-evidence` branch; it is not described as
+merged or pushed into `release/v1.0`.

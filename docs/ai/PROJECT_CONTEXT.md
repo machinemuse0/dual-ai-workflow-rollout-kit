@@ -64,9 +64,13 @@ task state, and deterministic verification.
 
 ## Known baseline failures
 
-- Claude Code is installed locally but was not authenticated when the initial
-  plan challenge was attempted on 2026-07-30.
+- The initial 2026-07-30 plan challenge was blocked because Claude Code was not
+  authenticated. Authentication was later restored, and independent Claude
+  reviews completed successfully. This is historical evidence, not a current
+  workflow blocker.
 
 ## Open unknowns
 
-- Cross-vendor review remains unavailable until Claude Code is authenticated.
+- Claude authentication is environment-specific and must still be checked when
+  an explicit review command runs; there is no known current cross-vendor
+  availability blocker.

@@ -1,9 +1,10 @@
 version: 1
-generated_at: "2026-08-03T21:15:00+08:00"
+generated_at: "2026-08-03T23:05:00+08:00"
 project_roots:
   - "/Users/ssyuan/work/test/codex-tv-lab"
   - "/Users/ssyuan/work/test/defillama"
   - "/Users/ssyuan/work/tools/ai-coding-cost-guard"
+  - "/Users/ssyuan/work/study/ket"
 projects:
   - id: "codex-tv-lab"
     name: "codex-tv-lab"
@@ -182,7 +183,7 @@ projects:
     upstream_branch: "origin/release/v1.0"
     head_commit: "6114b9b73a256feb40414d642b8016b42d925f06"
     dirty: false
-    worktree_count: 1
+    worktree_count: 2
     last_commit_date: "2026-07-30T22:32:31+08:00"
     status: "active"
     languages:
@@ -251,7 +252,7 @@ projects:
       - "docs/ai/WORKING_AGREEMENT.md"
       - "docs/ai/REVIEW_POLICY.md"
     existing_workflow_conflicts:
-      - ".ai/migration/evidence.md still says cross-vendor review is pending and project status is installed, while the completed task review and current workflow/audit report operational."
+      - "The Wave 3 migration-evidence drift was corrected and independently reviewed on local branch codex/refresh-workflow-migration-evidence; that branch is not pushed or merged into release/v1.0."
       - "The release/v1.0 branch still packages version 0.9.0 and intentionally blocks target 1.0.0 until external beta, bug-bar, and accuracy evidence exists."
       - "Canonical-source full verification writes build metadata; read-only inventory must run that step in a writable temporary clone at the same commit."
     recommended_batch: "B"
@@ -262,3 +263,106 @@ projects:
       - "External beta, two-week P0/P1 bug-bar, and 30-day accuracy evidence remain pending."
       - "No real AICG_HOME, Codex/Claude session body, config value, auth material, provider plugin, real capture command, or online doctor path was inspected or executed."
       - "No PyPI access, dependency installation into the target environment, tag, publication, or release action was performed."
+      - "The reviewed local documentation-fix branch is not pushed or merged; its temporary linked worktree remains present for handoff."
+  - id: "ket"
+    name: "KET Tutor Mac Brain"
+    absolute_path: "/Users/ssyuan/work/study/ket"
+    remote_url: "NONE_CONFIGURED"
+    default_branch: "UNKNOWN"
+    current_branch: "main"
+    upstream_branch: "NONE"
+    head_commit: "11f97b332fb64f12d5c5286be3507c9bfb2084d3"
+    dirty: false
+    worktree_count: 1
+    last_commit_date: "2026-08-03T22:41:02+08:00"
+    status: "active"
+    languages:
+      - "Python"
+      - "C"
+      - "Bash"
+      - "CMake"
+      - "TOML"
+      - "JSON"
+      - "Markdown"
+    frameworks:
+      - "Python unittest"
+      - "FastAPI and ASGI WebSocket"
+      - "SQLite"
+      - "Ollama native chat API"
+      - "MLX Whisper"
+      - "Kokoro ONNX"
+      - "ESP-IDF 6"
+    package_managers:
+      - "uv"
+      - "ESP-IDF component manager"
+    build_files:
+      - "pyproject.toml"
+      - "uv.lock"
+      - "firmware/esp32_s3_satellite/CMakeLists.txt"
+      - "firmware/esp32_s3_satellite/main/CMakeLists.txt"
+      - "firmware/esp32_s3_satellite/main/idf_component.yml"
+    ci_files: []
+    documented_setup_commands:
+      - "uv sync --extra runtime --extra audio"
+      - "uv sync --extra runtime --extra audio --extra stt --extra tts"
+      - "ollama pull <documented local model>"
+      - "source <ESP-IDF activation script>"
+      - "idf.py set-target esp32s3"
+      - "idf.py menuconfig"
+    documented_verify_commands:
+      - "uv run python -m ket_tutor --help"
+      - "uv run python -m unittest discover -s tests"
+      - "uv run python scripts/validate_materials.py"
+      - "uv run python scripts/run_regression_cases.py"
+      - "uv run python scripts/smoke_ollama.py"
+      - "uv run python scripts/smoke_stt.py --wav <sample>"
+      - "uv run python scripts/smoke_tts.py --text <sample>"
+      - "idf.py build"
+    probable_quick_verify:
+      - "PYTHONDONTWRITEBYTECODE=1 python -m unittest discover -s tests"
+      - "PYTHONDONTWRITEBYTECODE=1 python scripts/validate_materials.py"
+      - "PYTHONDONTWRITEBYTECODE=1 python scripts/run_regression_cases.py"
+      - "PYTHONDONTWRITEBYTECODE=1 python -m ket_tutor --help"
+      - "git diff --check"
+    probable_full_verify:
+      - "All probable_quick_verify commands in a dependency-pinned environment"
+      - "Deterministic fake LLM/STT/TTS and temporary SQLite/WebSocket tests must cover startup, authentication, cancellation, and child-data access before migration becomes operational"
+      - "Local model/audio/latency and ESP32 build/flash validation must remain separate manual lanes with explicit prerequisites and human approval"
+    external_dependencies:
+      - "Local Ollama service and model files"
+      - "Local MLX Whisper models and ffmpeg"
+      - "Kokoro ONNX models, numpy, soundfile, and espeak-ng"
+      - "FastAPI, Uvicorn, and WebSocket runtime"
+      - "ESP-IDF toolchain and component registry/cache"
+      - "ESP32-S3 audio hardware, WiFi LAN, microphone, speaker, and serial device"
+    side_effects:
+      - "run.sh creates logs/ and data/, starts the FastAPI service, and binds to the configured host; the checked-in default is 0.0.0.0"
+      - "Sessions, turns, confidence, latency, corrections, and words are persisted in local SQLite and rendered by the parent dashboard"
+      - "The WebSocket endpoint checks a shared token, but the checked-in value is a documented development placeholder"
+      - "Dashboard and session-detail HTTP routes render child-session data without a separate authentication check in the observed code"
+      - "LLM, STT, and TTS flows call local services/libraries, load model artifacts, use temporary audio, and can write audio/log/report outputs"
+      - "Model setup commands download and retain large local model artifacts"
+      - "ESP-IDF menuconfig writes ignored sdkconfig containing WiFi/shared-token settings; build writes generated artifacts"
+      - "idf.py flash mutates attached ESP32 firmware and monitor opens a serial device"
+    secret_risk: "HIGH INPUT SENSITIVITY: shared tokens, WiFi credentials, child identifiers, voice-derived transcripts, session history, corrections, and audio may be present locally; real values and contents were not read"
+    production_risk: "MEDIUM: the service binds to the LAN by default, exposes child-session views, persists local records, and can control/flash a room device; no cloud production system was observed"
+    financial_or_onchain_risk: "NONE OBSERVED: no wallet, signing, transaction, funds, trading, or on-chain execution path was found"
+    migration_risk: "R2"
+    migration_reason: "Child voice/session privacy, LAN exposure, shared-token and WiFi credentials, persistent SQLite/log/audio artifacts, local model processes, and firmware/device mutation require full review and layered verification."
+    existing_ai_files:
+      - "TASKS.md (Codex-oriented executable task plan)"
+      - "KET_Tutor_Mac_Brain_SPEC.md"
+    existing_workflow_conflicts:
+      - "README.md says the repository implements only the Mac side and hardware is separate, while tracked ESP32-S3 firmware and hardware integration documentation are now present."
+      - "The default host is 0.0.0.0 and the checked-in shared token is a known placeholder; startup does not fail closed on that combination."
+      - "The dashboard and session-detail routes expose child-session records without the WebSocket token check used by /ws/satellite."
+      - "No root AGENTS.md, CLAUDE.md, .ai workflow, standardized scripts/verify.sh, or CI configuration exists."
+      - "The model-free suite needs its optional audio dependency available: system Python ran 31/32 with numpy missing, while the existing local virtual environment passed all 32."
+    recommended_batch: "B"
+    recommended_pilot_task: "Add a deterministic no-network startup regression that refuses non-loopback binding when the shared token is empty or still set to the documented development placeholder."
+    unknowns:
+      - "Remote default and upstream are unconfirmed because no Git remote is configured."
+      - "README-recorded live Ollama, STT, TTS, end-to-end, and latency results were not revalidated during Phase 1."
+      - "Required authentication and exposure policy for the parent dashboard is not yet documented."
+      - "No live model, audio, microphone, speaker, WebSocket server, LAN client, ESP-IDF build, flash, serial monitor, or physical board path was exercised."
+      - "Ignored .env, sdkconfig, model caches, databases, logs, audio, generated reports, firmware build directories, and child-session contents were not inspected."
