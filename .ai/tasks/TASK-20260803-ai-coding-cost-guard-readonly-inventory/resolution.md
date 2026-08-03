@@ -2,9 +2,9 @@
 
 | Finding | Disposition | Evidence / change | Commit |
 |---|---|---|---|
-| MEDIUM: uncited `chore/dual-ai-workflow-v1` progress claim | ACCEPTED | Replaced the historical literal with the observed statement that migration content is integrated into `release/v1.0` | pending |
-| LOW: uncited distinct-remote assertion | ACCEPTED | Removed the assertion; duplicate evidence remains bounded to the observed single worktree per explicit root | pending |
-| LOW: operational summary conflicts with stale migration evidence | ACCEPTED | Added an adjacent reconciliation note: current audit plus completed task review are authoritative; old migration evidence is stale | pending |
+| MEDIUM: uncited `chore/dual-ai-workflow-v1` progress claim | ACCEPTED | Replaced the historical literal with the observed statement that migration content is integrated into `release/v1.0` | `237c1a3` |
+| LOW: uncited distinct-remote assertion | ACCEPTED | Removed the assertion; duplicate evidence remains bounded to the observed single worktree per explicit root | `237c1a3` |
+| LOW: operational summary conflicts with stale migration evidence | ACCEPTED | Added an adjacent reconciliation note: current audit plus completed task review are authoritative; old migration evidence is stale | `237c1a3` |
 
 ## Recheck scope
 

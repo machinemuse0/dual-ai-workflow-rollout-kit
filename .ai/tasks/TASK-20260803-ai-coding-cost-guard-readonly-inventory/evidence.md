@@ -59,6 +59,14 @@ Summary: All full tests passed (76 checks); embedded audit reported 0 failures
 Command: bin/aiwf-audit --format json .
 Exit code: 0
 Summary: 0 failures, 1 expected uncommitted-worktree warning, 4 tasks, 3 DONE.
+
+Post-review clean verification:
+- quick: 47 checks passed
+- full: 76 checks passed
+- explicit audit: 0 failures, 0 warnings
+- portfolio YAML: 3 projects with risks R2, R3, R2
+- target: release/v1.0 @ 6114b9b, origin/release/v1.0, one worktree,
+  clean, git diff check passed
 ```
 
 ## Target repository final snapshot
@@ -125,4 +133,5 @@ Summary: No whitespace errors.
   `df3303aa6ba5e2efc1264576ffb0dfb5856158f1`.
 - Findings: 1 MEDIUM and 2 LOW evidence-traceability findings, all accepted and
   resolved without changing target classification or target files.
-- Status: APPROVED; final post-review verification pending.
+- Status: DONE after Claude `APPROVE`, accepted review fixes, and final
+  quick/full/audit plus unchanged-target verification.

@@ -14,8 +14,8 @@ Codex
 - Blocked-state commit: `964dec5`
 - Resume-state commit: `e18294b`
 - Review input head: `eccbcb1`
-- Review resolution commit: pending
-- Final task-state closeout: pending
+- Review resolution commit: `237c1a3`
+- Final task-state closeout: the branch tip containing this handoff
 
 ## Files changed
 

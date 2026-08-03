@@ -9,3 +9,6 @@
 {"at":"2026-08-03T21:18:17+0800","from":"IN_REVIEW","to":"BLOCKED","actor":"codex","reason":"Claude Code 2.1.214 is installed but auth status reports loggedIn=false; independent cross-vendor review cannot run"}
 {"at":"2026-08-03T21:28:23+0800","from":"BLOCKED","to":"IN_REVIEW","actor":"codex","reason":"Owner restored Claude authentication; resume independent cross-vendor review"}
 {"at":"2026-08-03T21:35:36+0800","from":"IN_REVIEW","to":"APPROVED","actor":"claude","reason":"Independent Claude review returned APPROVE with one MEDIUM and two LOW evidence-traceability findings and no BLOCKER/HIGH"}
+{"at":"2026-08-03T21:36:47+0800","from":"APPROVED","to":"VERIFIED","actor":"ci","reason":"Post-review YAML, diff, quick, full, audit, and unchanged target checks all passed"}
+{"at":"2026-08-03T21:36:51+0800","from":"VERIFIED","to":"READY_TO_MERGE","actor":"human","reason":"Owner restored required reviewer access and authorized continuation of Wave 3 completion; no push or merge is performed"}
+{"at":"2026-08-03T21:36:55+0800","from":"READY_TO_MERGE","to":"DONE","actor":"codex","reason":"All Wave 3 acceptance criteria satisfied with Claude APPROVE, resolved findings, final verification, and unchanged clean R2 target"}
