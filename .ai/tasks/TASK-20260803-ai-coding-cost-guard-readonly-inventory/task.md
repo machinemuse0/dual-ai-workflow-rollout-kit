@@ -3,15 +3,15 @@ id: TASK-20260803-ai-coding-cost-guard-readonly-inventory
 title: ai-coding-cost-guard readonly inventory
 type: research
 risk: R1
-status: BLOCKED
-status_before_block: IN_REVIEW
+status: IN_REVIEW
+status_before_block: null
 owner: human
 planner: codex
 writer: codex
 reviewer: claude
 base_branch: codex/phase1-defillama-inventory
 created_at: 2026-08-03T21:11:53+0800
-updated_at: 2026-08-03T21:18:17+0800
+updated_at: 2026-08-03T21:28:23+0800
 ---
 
 # Task — ai-coding-cost-guard readonly inventory
