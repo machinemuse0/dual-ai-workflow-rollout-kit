@@ -126,4 +126,10 @@ read-only wave examines at least one low-risk tool or documentation repository.
 |---|---|---|---|---|---|---|---|
 | `codex-tv-lab` | R2 | inventoried | not created | pending Phase 3 | pending Phase 3 | recommended | no |
 | `defillama` | R3 | inventoried | not created | pending Phase 3 | pending Phase 3 | recommended | no |
-| `ai-coding-cost-guard` | R2 | inventoried | `chore/dual-ai-workflow-v1` integrated | pass | pass | completed | yes |
+| `ai-coding-cost-guard` | R2 | inventoried | content integrated into `release/v1.0` | pass | pass | completed | yes |
+
+For `ai-coding-cost-guard`, `Audit=pass`, `Cross-review=pass`, and
+`Operational=yes` derive from the current zero-failure audit and completed
+`TASK-20260730-contributor-workflow-docs` review. The older
+`.ai/migration/evidence.md` still says review pending / installed and is recorded
+as stale evidence, not used as the current status source.

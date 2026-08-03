@@ -96,7 +96,7 @@ Summary: No whitespace errors.
 | Cumulative duplicate and source evidence | Three explicit roots are present; sibling scan remains excluded |
 | Target unchanged | Final snapshot remains clean at `6114b9b`; temporary clone uses the same commit |
 | Rollout-kit verification | 47 quick and 76 full checks pass; audit has 0 failures |
-| Independent review | IN_REVIEW: authentication restored; corrected wrapper retry pending |
+| Independent review | Claude returned `APPROVE`; 1 MEDIUM and 2 LOW findings were accepted and resolved |
 
 ## Known baseline failures
 
@@ -107,7 +107,7 @@ Summary: No whitespace errors.
 
 ## Final state
 
-- [ ] No unresolved BLOCKER/HIGH findings; review has not run.
+- [x] No unresolved BLOCKER/HIGH findings; Claude returned `APPROVE`.
 - [x] Diff contains no target-repository changes.
 - [x] Rollback is a management-repository revert; the target remains read-only.
 - [x] Release, network, production, financial, on-chain, push, merge, and tag
@@ -119,5 +119,10 @@ Summary: No whitespace errors.
 - First authenticated retry completed model output but exited 1 while moving it
   because the empty task `reviews/` directory was not preserved by Git. No
   verdict was adopted and no partial review file remains.
-- Remediation: added tracked `reviews/README.md`; corrected retry pending.
-- Status: IN_REVIEW.
+- Remediation: added tracked `reviews/README.md`; the corrected wrapper wrote
+  `reviews/claude.md` atomically and returned `APPROVE`.
+- Review head: `eccbcb18d11a4a69453136f20a4fd5cdf03399b7` against base
+  `df3303aa6ba5e2efc1264576ffb0dfb5856158f1`.
+- Findings: 1 MEDIUM and 2 LOW evidence-traceability findings, all accepted and
+  resolved without changing target classification or target files.
+- Status: APPROVED; final post-review verification pending.

@@ -3,7 +3,7 @@ id: TASK-20260803-ai-coding-cost-guard-readonly-inventory
 title: ai-coding-cost-guard readonly inventory
 type: research
 risk: R1
-status: IN_REVIEW
+status: APPROVED
 status_before_block: null
 owner: human
 planner: codex
@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: codex/phase1-defillama-inventory
 created_at: 2026-08-03T21:11:53+0800
-updated_at: 2026-08-03T21:28:23+0800
+updated_at: 2026-08-03T21:35:36+0800
 ---
 
 # Task — ai-coding-cost-guard readonly inventory
@@ -73,7 +73,7 @@ gates.
 - [x] The target remains on the same commit, branch, upstream, worktree set, and
       clean status.
 - [x] Rollout-kit quick, full, and audit verification pass.
-- [ ] No unresolved BLOCKER or HIGH independent-review findings remain.
+- [x] No unresolved BLOCKER or HIGH independent-review findings remain.
 
 ## Constraints and invariants
 

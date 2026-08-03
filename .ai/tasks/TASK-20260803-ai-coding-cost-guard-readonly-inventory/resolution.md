@@ -2,17 +2,21 @@
 
 | Finding | Disposition | Evidence / change | Commit |
 |---|---|---|---|
-| Independent Claude review | PENDING | Owner restored authentication; a tracked reviews directory was added after the first authenticated atomic-save attempt failed | pending corrected retry |
+| MEDIUM: uncited `chore/dual-ai-workflow-v1` progress claim | ACCEPTED | Replaced the historical literal with the observed statement that migration content is integrated into `release/v1.0` | pending |
+| LOW: uncited distinct-remote assertion | ACCEPTED | Removed the assertion; duplicate evidence remains bounded to the observed single worktree per explicit root | pending |
+| LOW: operational summary conflicts with stale migration evidence | ACCEPTED | Added an adjacent reconciliation note: current audit plus completed task review are authoritative; old migration evidence is stale | pending |
 
 ## Recheck scope
 
-Rerun the review wrapper against base `df3303a`, resolve any findings, and
-repeat the focused verification affected by those findings.
+No targeted Claude recheck is required. The review returned `APPROVE`; all
+findings are evidence-wording corrections, preserve the R2 classification and
+read-only boundary, and are covered by the final YAML/diff/quick/full/audit
+verification.
 
 ## Remaining accepted risk
 
 - Real local session/config/provider data and online/capture paths remain
   intentionally excluded from Phase 1.
 - External release gates remain blocked.
-- Review verdict: pending; no valid review artifact has been adopted yet.
-- Unresolved BLOCKER/HIGH findings: unknown until independent review runs.
+- Review verdict: `APPROVE`.
+- Unresolved BLOCKER/HIGH findings: none.

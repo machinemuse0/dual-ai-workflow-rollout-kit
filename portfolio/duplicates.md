@@ -9,7 +9,5 @@
 Each wave inspected only its exact repository root. Sibling directories were not
 scanned for similarly named clones, so these results prove no linked worktree
 for the three Git repositories rather than no duplicate clone anywhere on disk.
-The configured, redacted `origin` values for the three explicit roots are all
-distinct; no remote-identity collision was observed within this bounded set.
 
 Never delete or modify a repository from this inventory artifact.

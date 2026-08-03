@@ -13,6 +13,7 @@ Codex
 - Review-state commit: `6846ce2`
 - Blocked-state commit: `964dec5`
 - Resume-state commit: `e18294b`
+- Review input head: `eccbcb1`
 - Review resolution commit: pending
 - Final task-state closeout: pending
 
@@ -116,3 +117,12 @@ All shell commands were executed through the required `rtk` prefix.
   temporary-clone run are honestly distinguished.
 - Confirm no real session/config/auth/token/salt/raw data appears and Waves 1–2
   remain intact.
+
+## Review result
+
+- Claude returned `APPROVE` with one MEDIUM and two LOW evidence-traceability
+  findings; no BLOCKER or HIGH finding was raised.
+- All three findings were accepted: the uncited historical migration-branch
+  literal was softened to the observed integrated state, the uncited remote-
+  distinctness claim was removed, and the operational-status reconciliation
+  basis was added next to the progress table.
