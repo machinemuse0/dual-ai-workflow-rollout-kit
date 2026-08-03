@@ -5,3 +5,4 @@
 {"at":"2026-08-03T21:11:53+0800","from":"PLAN_CHALLENGED","to":"PLAN_APPROVED","actor":"human","reason":"Owner selected ai-coding-cost-guard as the Phase 1 Wave 3 repository"}
 {"at":"2026-08-03T21:11:53+0800","from":"PLAN_APPROVED","to":"IN_PROGRESS","actor":"codex","reason":"Writer appending the approved read-only Wave 3 inventory in an isolated worktree"}
 {"at":"2026-08-03T21:16:39+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"Cumulative portfolio parsed; target stayed clean; target and rollout-kit verification passed within the read-only boundary"}
+{"at":"2026-08-03T21:17:19+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"Committed clean Wave 3 content at 9c459c6 is ready for independent Claude review"}
