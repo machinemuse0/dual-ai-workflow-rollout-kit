@@ -10,9 +10,9 @@ Codex
 - Worktree: `/private/tmp/rollout-kit-wave3.oRDdj7`
 - Base: `codex/phase1-defillama-inventory @ df3303a`
 - Content commit: `9c459c6`
-- Review-state commit: pending
+- Review-state commit: `6846ce2`
 - Review resolution commit: pending
-- Final task-state closeout: pending
+- Blocked-state closeout: the branch tip containing this handoff
 
 ## Files changed
 
@@ -85,7 +85,9 @@ All shell commands were executed through the required `rtk` prefix.
 
 ## Deviations from approved plan
 
-- None. The canonical full attempt was blocked from writing build metadata; the
+- Claude Code is installed but not logged in, so the mandatory independent
+  review could not run. The task is `BLOCKED` rather than falsely completed.
+- The canonical full attempt was blocked from writing build metadata; the
   approved plan records the source-identical temporary-clone verification path.
 
 ## Known limitations and unknowns
@@ -94,6 +96,8 @@ All shell commands were executed through the required `rtk` prefix.
   doctor, capture, schedule installation, and publication paths were excluded.
 - External beta, P0/P1 bug-bar, and 30-day accuracy evidence remain pending.
 - Remote default remains `UNKNOWN` because local `origin/HEAD` is not symbolic.
+- Claude independent review remains pending until local authentication is
+  restored.
 
 ## Reviewer focus
 

@@ -6,3 +6,4 @@
 {"at":"2026-08-03T21:11:53+0800","from":"PLAN_APPROVED","to":"IN_PROGRESS","actor":"codex","reason":"Writer appending the approved read-only Wave 3 inventory in an isolated worktree"}
 {"at":"2026-08-03T21:16:39+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"Cumulative portfolio parsed; target stayed clean; target and rollout-kit verification passed within the read-only boundary"}
 {"at":"2026-08-03T21:17:19+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"Committed clean Wave 3 content at 9c459c6 is ready for independent Claude review"}
+{"at":"2026-08-03T21:18:17+0800","from":"IN_REVIEW","to":"BLOCKED","actor":"codex","reason":"Claude Code 2.1.214 is installed but auth status reports loggedIn=false; independent cross-vendor review cannot run"}
