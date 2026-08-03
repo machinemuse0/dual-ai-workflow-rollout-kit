@@ -1,8 +1,9 @@
 version: 1
-generated_at: "2026-07-31T17:31:08+08:00"
+generated_at: "2026-08-03T21:15:00+08:00"
 project_roots:
   - "/Users/ssyuan/work/test/codex-tv-lab"
   - "/Users/ssyuan/work/test/defillama"
+  - "/Users/ssyuan/work/tools/ai-coding-cost-guard"
 projects:
   - id: "codex-tv-lab"
     name: "codex-tv-lab"
@@ -172,3 +173,92 @@ projects:
       - "The documented npm run zo:build command was not run because Phase 1 does not write target build artifacts."
       - "No live wallet, Sui RPC, Pyth, ZO contract, dry-run, signing, or mainnet submission path was exercised."
       - "Dependency audit and current package vulnerability state were not checked because network access and installation were excluded."
+  - id: "ai-coding-cost-guard"
+    name: "AgentOps Guard"
+    absolute_path: "/Users/ssyuan/work/tools/ai-coding-cost-guard"
+    remote_url: "REDACTED_CONFIGURED"
+    default_branch: "UNKNOWN"
+    current_branch: "release/v1.0"
+    upstream_branch: "origin/release/v1.0"
+    head_commit: "6114b9b73a256feb40414d642b8016b42d925f06"
+    dirty: false
+    worktree_count: 1
+    last_commit_date: "2026-07-30T22:32:31+08:00"
+    status: "active"
+    languages:
+      - "Python"
+      - "Bash"
+      - "YAML"
+      - "TOML"
+      - "JSON Schema"
+      - "Markdown"
+    frameworks:
+      - "Python argparse CLI"
+      - "SQLite"
+      - "pytest"
+      - "setuptools"
+      - "GitHub Actions"
+    package_managers:
+      - "pip"
+    build_files:
+      - "pyproject.toml"
+    ci_files:
+      - ".github/workflows/ci.yml"
+    documented_setup_commands:
+      - "python -m pip install ."
+      - "AICG_HOME=/tmp/aicg-demo python -m aicg init"
+    documented_verify_commands:
+      - "./scripts/verify.sh --list"
+      - "./scripts/verify.sh quick"
+      - "./scripts/verify.sh full"
+      - "python scripts/check_release_ready.py"
+      - "python scripts/check_release_ready.py --target 1.0.0"
+    probable_quick_verify:
+      - "./scripts/verify.sh quick"
+      - "git diff --check"
+      - "bin/aiwf-audit --format json <target>"
+    probable_full_verify:
+      - "./scripts/verify.sh full in a writable isolated checkout with temporary AICG_HOME, CODEX_HOME, and CLAUDE_CONFIG_DIR"
+      - "git diff --check"
+      - "bin/aiwf-audit --format json <target>"
+    external_dependencies:
+      - "Local Codex session directories under CODEX_HOME"
+      - "Local Claude Code transcript directories under CLAUDE_CONFIG_DIR"
+      - "Local Git CLI and linked repositories for git activity metadata"
+      - "Optional locally installed provider plugins"
+      - "Local codex doctor command only when doctor --online is explicitly selected"
+      - "PyPI publication is a human-only release dependency"
+    side_effects:
+      - "init and normal commands create or update config, policy, SQLite, raw staging, reports, snapshots, acknowledgements, and verification metadata under AICG_HOME"
+      - "scan and doctor read local Codex and Claude session/config metadata; scan persists normalized no-raw metadata"
+      - "capture executes an explicitly supplied child command and records sanitized run metadata; --store-redacted can write redacted stdout JSONL"
+      - "providers verify imports local Python plugin code, executes its reader factory, and writes provider-verifications.json"
+      - "summary, export, review, dashboard, security audit, fixture redact, and support bundle can write user-selected local artifacts"
+      - "schedule print emits scheduler configuration text only and does not install cron, launchd, or systemd state"
+      - "doctor --online explicitly invokes local codex doctor and may exercise its network diagnostics; default doctor remains offline"
+    secret_risk: "HIGH INPUT SENSITIVITY: local agent logs and configs may contain prompts, code, paths, secrets, and command output; documented storage/report contracts keep raw bodies out, and real local contents were not read during inventory"
+    production_risk: "LOW: the CLI is local-first and has no default telemetry, daemon, cloud upload, scheduler installation, or production mutation path"
+    financial_or_onchain_risk: "NONE OBSERVED: no wallet, signing, transaction, funds, or on-chain execution path was found"
+    migration_risk: "R2"
+    migration_reason: "Privacy-sensitive local log ingestion, SQLite schema/migration behavior, report and support-bundle generation, explicit child-command capture, plugin imports, and release engineering require full review and deterministic quick/full verification."
+    existing_ai_files:
+      - "AGENTS.md"
+      - "CLAUDE.md"
+      - ".ai/workflow.yaml"
+      - ".ai/migration/"
+      - ".ai/tasks/TASK-20260730-contributor-workflow-docs/"
+      - "docs/ai/PROJECT_CONTEXT.md"
+      - "docs/ai/WORKING_AGREEMENT.md"
+      - "docs/ai/REVIEW_POLICY.md"
+    existing_workflow_conflicts:
+      - ".ai/migration/evidence.md still says cross-vendor review is pending and project status is installed, while the completed task review and current workflow/audit report operational."
+      - "The release/v1.0 branch still packages version 0.9.0 and intentionally blocks target 1.0.0 until external beta, bug-bar, and accuracy evidence exists."
+      - "Canonical-source full verification writes build metadata; read-only inventory must run that step in a writable temporary clone at the same commit."
+    recommended_batch: "B"
+    recommended_pilot_task: "No new migration pilot is required: the completed R1 contributor-workflow task already established an operational dual-agent workflow. Preserve its no-raw capture and print-only scheduler regressions in future changes."
+    unknowns:
+      - "Remote default branch is unconfirmed because refs/remotes/origin/HEAD is not symbolic; current release/v1.0 tracks origin/release/v1.0."
+      - "Exact remote URL is intentionally redacted."
+      - "External beta, two-week P0/P1 bug-bar, and 30-day accuracy evidence remain pending."
+      - "No real AICG_HOME, Codex/Claude session body, config value, auth material, provider plugin, real capture command, or online doctor path was inspected or executed."
+      - "No PyPI access, dependency installation into the target environment, tag, publication, or release action was performed."
