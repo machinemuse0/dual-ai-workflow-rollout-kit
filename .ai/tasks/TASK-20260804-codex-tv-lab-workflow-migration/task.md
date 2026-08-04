@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: main
 created_at: 2026-08-04T17:28:49+0800
-updated_at: 2026-08-04T18:19:32+0800
+updated_at: 2026-08-04T18:24:31+0800
 ---
 
 # Task — codex tv lab workflow migration

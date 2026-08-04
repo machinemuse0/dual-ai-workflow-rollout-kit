@@ -34,9 +34,16 @@ Summary: 0 failures, 0 warnings, 2 DONE tasks, operational status, clean worktre
 
 ## Target review and safety
 
-- Migration Claude review: `APPROVE`, no BLOCKER/HIGH.
-- Smoke Claude review: `APPROVE`; targeted recheck marks all findings RESOLVED
-  and returns `APPROVE`.
+- Migration Claude review: `APPROVE`, no BLOCKER/HIGH. Durable target pointer:
+  `.ai/tasks/TASK-20260804-dual-ai-workflow-migration/reviews/claude.md` at
+  `299e8eb1d75df722382fedde3be686cb0ea69850`.
+- Smoke Claude Round 1: `APPROVE`. Durable target pointer:
+  `.ai/tasks/TASK-20260804-verification-hermeticity-scheduler-boundary/reviews/claude-round1.md`
+  at `a5c447e08a65560dc868bd833d3fe84a538a9a91`.
+- Smoke targeted recheck: every finding `RESOLVED`, verdict `APPROVE`. Durable
+  target pointer:
+  `.ai/tasks/TASK-20260804-verification-hermeticity-scheduler-boundary/reviews/claude-recheck.md`
+  at `4cff6be79f7471bb998d3dbede28d72f7c907f40`.
 - Protected-path diff for `HANDOFF.md`, `.codex/**`, runner and installer: exit 0.
 - No runtime scheduler, network/provider, CDP, report, publication, CMC replay,
   real crontab, production, trading, wallet, push, merge or deployment action.

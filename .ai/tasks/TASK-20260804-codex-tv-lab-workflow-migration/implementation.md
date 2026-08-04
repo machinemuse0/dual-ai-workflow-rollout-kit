@@ -86,6 +86,9 @@ Control:
   recheck marked every finding resolved and returned `APPROVE`.
 - Control quick: 47 checks pass. Control full: 76 checks pass. Pre-review audit:
   0 failures; only expected uncommitted-change warning.
+- Control Claude Round 1: `APPROVE`, no BLOCKER/HIGH. The Writer accepted its
+  one MEDIUM/two LOW traceability findings and added durable target review
+  pointers, reconciled finding counts and marked the second worktree transient.
 
 ## Deviations from approved plan
 
@@ -112,3 +115,5 @@ Control:
 - Confirm the migration stayed within R2 governance/test scope and preserved
   protected target paths.
 - Confirm rollback is local branch deletion/revert and no integration occurred.
+- Confirm all cross-repository review attestations now resolve to target paths at
+  immutable target commit SHAs.
