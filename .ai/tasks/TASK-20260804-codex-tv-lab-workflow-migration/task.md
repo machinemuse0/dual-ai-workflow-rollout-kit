@@ -3,7 +3,7 @@ id: TASK-20260804-codex-tv-lab-workflow-migration
 title: codex tv lab workflow migration
 type: migration
 risk: R2
-status: IN_REVIEW
+status: DONE
 status_before_block: null
 owner: human
 planner: codex
@@ -11,7 +11,7 @@ writer: codex
 reviewer: claude
 base_branch: main
 created_at: 2026-08-04T17:28:49+0800
-updated_at: 2026-08-04T18:24:31+0800
+updated_at: 2026-08-04T18:26:25+0800
 ---
 
 # Task — codex tv lab workflow migration
@@ -84,7 +84,7 @@ handoff no longer matches the clean committed checkout.
 - [x] All 95 existing logical cases pass from a clean checkout after the
       test-fixture correction; target branch is clean; no live or external side
       effect occurs.
-- [ ] Rollout-kit control task, progress record, quick/full/audit, and Claude
+- [x] Rollout-kit control task, progress record, quick/full/audit, and Claude
       review complete locally.
 
 ## Constraints and invariants

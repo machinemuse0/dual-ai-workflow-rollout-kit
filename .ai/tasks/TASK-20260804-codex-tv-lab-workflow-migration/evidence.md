@@ -80,7 +80,7 @@ project records; `git diff --check` exits 0.
 | Operational promotion gate | migration and smoke tasks DONE before status change |
 | Protected behavior unchanged | target protected-path diff exit 0 |
 | Portfolio progress | projects/rollout record local operational, unmerged status |
-| Control verification/review | 47/76 checks pass; audit/review closure pending candidate commit |
+| Control verification/review | 47/76 checks pass; Round 1 and targeted recheck APPROVE |
 
 ## Known baseline failures
 
@@ -89,8 +89,8 @@ project records; `git diff --check` exits 0.
 
 ## Final state
 
-- [ ] No unresolved BLOCKER/HIGH findings (pending control Claude review).
+- [x] No unresolved BLOCKER/HIGH findings.
 - [x] Diff contains no unrelated changes.
 - [x] Rollback is documented for R2.
 - [x] R3 human approval is not applicable.
-- Status: SELF_CHECKED_PENDING_CONTROL_REVIEW
+- Status: DONE

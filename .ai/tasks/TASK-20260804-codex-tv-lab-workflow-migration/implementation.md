@@ -89,6 +89,8 @@ Control:
 - Control Claude Round 1: `APPROVE`, no BLOCKER/HIGH. The Writer accepted its
   one MEDIUM/two LOW traceability findings and added durable target review
   pointers, reconciled finding counts and marked the second worktree transient.
+- Control targeted recheck: all three findings `RESOLVED`; Claude `APPROVE`;
+  local/unmerged and `active-unverified` portfolio invariants confirmed.
 
 ## Deviations from approved plan
 

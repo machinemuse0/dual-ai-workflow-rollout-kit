@@ -16,12 +16,13 @@ they are distinct from the later smoke Round 1 LOW about heredoc/prose scanning.
 
 | Finding | Decision | Change | Recheck |
 |---|---|---|---|
-| MEDIUM: target approvals were attestation-only | ACCEPTED | added target review paths and immutable commit SHAs to evidence and portfolio | pending targeted recheck |
-| LOW: finding counts did not reconcile | ACCEPTED | added per-review terminal-disposition table | pending targeted recheck |
-| LOW: second worktree lacked transient note | ACCEPTED | added time-bound worktree-count unknown | pending targeted recheck |
+| MEDIUM: target approvals were attestation-only | ACCEPTED | added target review paths and immutable commit SHAs to evidence and portfolio | RESOLVED |
+| LOW: finding counts did not reconcile | ACCEPTED | added per-review terminal-disposition table | RESOLVED |
+| LOW: second worktree lacked transient note | ACCEPTED | added time-bound worktree-count unknown | RESOLVED |
 
 Control Round 1 returned `APPROVE` with no BLOCKER/HIGH. All findings were fixed
-voluntarily and await one targeted Claude recheck.
+voluntarily. Claude's targeted recheck marked all three `RESOLVED`, confirmed
+the local/unmerged and `active-unverified` invariants, and returned `APPROVE`.
 
 ## Remaining accepted risk
 

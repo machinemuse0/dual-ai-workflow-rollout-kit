@@ -14,3 +14,7 @@
 {"at":"2026-08-04T18:23:38+0800","from":"CHANGES_REQUESTED","to":"IN_PROGRESS","actor":"codex","reason":"add durable target review pointers and reconcile transient status notes"}
 {"at":"2026-08-04T18:24:31+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"control Round 1 findings fixed; YAML, quick, full and audit checks pass"}
 {"at":"2026-08-04T18:24:31+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"targeted Claude recheck requested for control traceability fixes"}
+{"at":"2026-08-04T18:26:25+0800","from":"IN_REVIEW","to":"APPROVED","actor":"claude","reason":"control Round 1 and targeted recheck both APPROVE; all findings resolved"}
+{"at":"2026-08-04T18:26:25+0800","from":"APPROVED","to":"VERIFIED","actor":"codex","reason":"portfolio YAML, quick 47, full 76, audit and diff evidence pass"}
+{"at":"2026-08-04T18:26:25+0800","from":"VERIFIED","to":"READY_TO_MERGE","actor":"human","reason":"Owner-approved Phase 3 control plan permits local closure without push or merge"}
+{"at":"2026-08-04T18:26:25+0800","from":"READY_TO_MERGE","to":"DONE","actor":"codex","reason":"codex-tv-lab Phase 3 control task and portfolio evidence complete"}
