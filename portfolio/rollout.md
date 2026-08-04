@@ -18,6 +18,9 @@
   - `ket`: `main @ 11f97b3`, no upstream or remote, one worktree
 - AgentOps Guard pilot: completed before Wave 3 and now represented by the
   inventoried `ai-coding-cost-guard` root
+- Phase 3 Batch B: `codex-tv-lab` completed on local branch
+  `codex/phase3-dual-ai-workflow @ 4cff6be`; workflow status is operational,
+  but the branch is not pushed or merged
 
 The portfolio remains intentionally incremental. Each wave inspects one explicit
 repository and does not infer the state of unvisited sibling repositories.
@@ -43,21 +46,23 @@ read-only wave examines at least one low-risk tool or documentation repository.
    - Why: active local market-data, backtest, TradingView CDP, scheduled
      automation, and signal-publication workspace with a complete offline test
      suite.
-   - Verified baseline: seven test files / 95 cases pass; Git diff check passes.
-   - Migration preconditions:
-     1. Reconcile the stale `HANDOFF.md` snapshot with current clean Git and test
-        evidence.
-     2. Confirm the operational state of the three workstreams still marked
-        `in_progress`.
-     3. Separate offline deterministic verification from manual CDP, network,
-        QuantDinger, and time-window publication checks.
-     4. Preserve the existing read-only TradingView allowlist, chart restoration,
-        fail-closed signal publication, and human crontab gate.
-     5. Introduce the workflow harness without adding package dependencies or
-        mixing business changes into the migration.
-   - Recommended smoke task: add a no-network regression test proving the
-     scheduled runner does not mutate crontab and the explicit installer is the
-     only owner of that side effect.
+   - Phase 1 baseline: the canonical checkout reported seven files / 95 cases,
+     but Phase 3 isolation proved one test depended on an ignored runtime report.
+   - Phase 3 result: the ignored dependency was replaced with inline/tracked
+     evidence; all 95 existing cases plus two scheduler-boundary cases pass in a
+     clean worktree. Quick, full and audit pass.
+   - Migration status:
+     1. Historical `HANDOFF.md` is preserved and reconciled in migration evidence.
+     2. The three business workstreams remain `active-unverified`; Git cleanliness
+        does not close them.
+     3. Offline verification is separated from CDP, network, QuantDinger,
+        publication, replay and cron-installation lanes.
+     4. Existing TradingView permissions, chart restoration, fail-closed signal
+        publication and human crontab gate remain unchanged.
+     5. Claude approved migration and smoke diffs; a targeted recheck marked all
+        findings resolved.
+   - Smoke task: completed. Static no-network tests prove the scheduled runner
+     has no crontab access and the explicit installer is the sole shell owner.
 
 2. `ai-coding-cost-guard`
    - Why: local-first Python CLI that reads privacy-sensitive Codex/Claude logs,
@@ -137,10 +142,11 @@ read-only wave examines at least one low-risk tool or documentation repository.
 
 - Choose the next explicit repository root for Phase 1 Wave 5, or close the
   incremental Phase 1 inventory after these four repositories.
-- Before Phase 3 begins for `codex-tv-lab`, confirm whether the three handoff
-  workstreams are complete, deferred, or remain active.
-- Decide how the existing root `HANDOFF.md` should be refreshed or migrated into
-  task-scoped continuity records; this inventory does not edit it.
+- `codex-tv-lab` business workstreams remain `active-unverified`; close each only
+  through a separate task with direct publication/CDP/replay evidence.
+- Decide whether and when to integrate the local
+  `codex/phase3-dual-ai-workflow` branch into `main`; this rollout did not push or
+  merge it.
 - Before any `defillama` migration or smoke task, confirm that the read-only CLI
   and R3 rescue tool will receive separate scoped rules and that no automated
   verification may access a real wallet or mainnet.
@@ -155,7 +161,7 @@ read-only wave examines at least one low-risk tool or documentation repository.
 
 | Repository | Risk | Status | Migration branch | Audit | Cross-review | Smoke task | Operational |
 |---|---|---|---|---|---|---|---|
-| `codex-tv-lab` | R2 | inventoried | not created | pending Phase 3 | pending Phase 3 | recommended | no |
+| `codex-tv-lab` | R2 | Phase 3 complete locally | `codex/phase3-dual-ai-workflow @ 4cff6be` | pass | pass | completed | yes, on local branch |
 | `defillama` | R3 | inventoried | not created | pending Phase 3 | pending Phase 3 | recommended | no |
 | `ai-coding-cost-guard` | R2 | inventoried | content integrated into `release/v1.0` | pass | pass | completed | yes |
 | `ket` | R2 | inventoried | not created | pending Phase 3 | pending Phase 3 | recommended | no |
@@ -168,3 +174,7 @@ drift was corrected and independently approved on the local
 pushed, so the inventoried `release/v1.0 @ 6114b9b` checkout still carries the
 stale file; the current operational status derives from the completed task and
 workflow audit.
+
+For `codex-tv-lab`, `Operational=yes` means the dual-agent workflow harness and
+offline gates are ready on the local migration branch. It does not certify the
+three live business workstreams, and it does not imply integration into `main`.

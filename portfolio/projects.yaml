@@ -1,5 +1,5 @@
 version: 1
-generated_at: "2026-08-03T23:05:00+08:00"
+generated_at: "2026-08-04T18:00:13+08:00"
 project_roots:
   - "/Users/ssyuan/work/test/codex-tv-lab"
   - "/Users/ssyuan/work/test/defillama"
@@ -15,7 +15,7 @@ projects:
     upstream_branch: "origin/main"
     head_commit: "be96cbf7761e91e58eff8ce951d79fece0acb568"
     dirty: false
-    worktree_count: 1
+    worktree_count: 2
     last_commit_date: "2026-07-31T15:27:36+08:00"
     status: "active"
     languages:
@@ -64,6 +64,18 @@ projects:
     financial_or_onchain_risk: "RESEARCH_ONLY: market analysis and trading signals are present; documented policy denies orders, wallet access, and key access"
     migration_risk: "R2"
     migration_reason: "Data collection, backtesting, network reads, CDP chart control, scheduled jobs, report writes, and cross-repository signal publication require full review and quick/full verification."
+    workflow_migration:
+      status: "operational_on_local_branch"
+      branch: "codex/phase3-dual-ai-workflow"
+      head_commit: "4cff6be79f7471bb998d3dbede28d72f7c907f40"
+      base_commit: "be96cbf7761e91e58eff8ce951d79fece0acb568"
+      migration_task: "TASK-20260804-dual-ai-workflow-migration"
+      smoke_task: "TASK-20260804-verification-hermeticity-scheduler-boundary"
+      audit: "PASS: 0 failures, 0 warnings"
+      review: "PASS: Claude APPROVE; targeted recheck resolved all findings"
+      verification: "PASS: 8 test files, 97 logical cases (95 existing + 2 scheduler-boundary), quick and full"
+      integrated_to_main: false
+      pushed: false
     existing_ai_files:
       - ".codex/config.toml"
       - ".codex/tradingview-automation-permissions.md"
@@ -86,6 +98,7 @@ projects:
       - "Operational completion of the three workstreams recorded in HANDOFF.md is unconfirmed."
       - "Live CDP, network, QuantDinger, signal publication, and CMC data-input validation were not run during inventory."
       - "Sensitive configuration contents and provider authentication state were not inspected."
+      - "The operational workflow branch is local and unmerged; canonical main remains at the Phase 1 base until the Owner separately approves integration."
   - id: "defillama"
     name: "defillama"
     absolute_path: "/Users/ssyuan/work/test/defillama"
