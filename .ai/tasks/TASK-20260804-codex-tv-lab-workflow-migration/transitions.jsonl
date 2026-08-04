@@ -8,3 +8,5 @@
 {"at":"2026-08-04T17:40:14+0800","from":"BLOCKED","to":"IN_PROGRESS","actor":"human","reason":"Owner explicitly authorized the target Claude review on 2026-08-04"}
 {"at":"2026-08-04T18:02:11+0800","from":"IN_PROGRESS","to":"SELF_CHECKED","actor":"codex","reason":"target operational evidence and control quick/full/audit checks recorded"}
 {"at":"2026-08-04T18:02:11+0800","from":"SELF_CHECKED","to":"IN_REVIEW","actor":"codex","reason":"control portfolio candidate ready for independent Claude review"}
+{"at":"2026-08-04T18:02:54+0800","from":"IN_REVIEW","to":"BLOCKED","actor":"codex","reason":"Control review requires explicit Owner authorization to transmit rollout-kit task artifacts, portfolio diff, and evidence to external Claude"}
+{"at":"2026-08-04T18:19:32+0800","from":"BLOCKED","to":"IN_REVIEW","actor":"human","reason":"Owner explicitly authorized rollout-kit control task, portfolio diff, and evidence transmission to Claude on 2026-08-04"}
